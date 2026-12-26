@@ -27,8 +27,6 @@ from futureeval_bot.config import (  # noqa: E402
     redact_secrets,
 )
 from futureeval_bot.distributions import (  # noqa: E402
-    MIN_CDF_STEP,
-    OPEN_BOUND_MIN_MASS,
     validate_cdf,
     validate_multiple_choice,
 )

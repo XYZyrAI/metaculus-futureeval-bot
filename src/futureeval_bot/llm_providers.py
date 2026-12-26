@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from typing import Any, Callable, Mapping, Protocol, Sequence
 
 from .config import BotConfig, SpendCapExceededError
-from .models import STANDARD_PERCENTILES, Question
+from .models import STANDARD_PERCENTILES
 
 # Conservative USD per 1M tokens (input, output) estimates used for SpendGuard pre-checks
 MODEL_PRICING_USD_PER_1M: dict[str, tuple[float, float]] = {
