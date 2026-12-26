@@ -1,0 +1,4247 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_name": "futureeval_offline_calibrated_benchmark_v1",
+  "seed": 20261227,
+  "disclaimer": "Offline calibrated historical/synthetic fixtures generated deterministically with strict temporal cutoffs (all mock news published_at <= cutoff_time) and zero lookahead leakage. Not live Metaculus tournament outcomes. Raw model draws simulate empirically documented LLM behaviors (correlated shared-news errors, logit overconfidence ~1.32-1.55x, and narrow numeric spread ~0.56-0.68x).",
+  "counts": {
+    "total": 48,
+    "binary": 24,
+    "numeric": 12,
+    "discrete": 6,
+    "multiple_choice": 6,
+    "train": 24,
+    "test": 24
+  },
+  "questions": [
+    {
+      "id": 9001,
+      "post_id": 50001,
+      "question_id": 40001,
+      "type": "binary",
+      "domain": "geopolitics",
+      "split": "train",
+      "title": "Will Country A and Country B sign a formal maritime trade pact before quarter end?",
+      "description": "Offline benchmark fixture assessing probability of maritime trade pact negotiations.",
+      "resolution_criteria": "Resolves YES if official primary-source reporting confirms the event before resolve_time; otherwise NO.",
+      "publish_time": "2026-02-28T12:00:00Z",
+      "cutoff_time": "2026-03-06T12:00:00Z",
+      "resolve_time": "2026-03-31T12:00:00Z",
+      "horizon_days": 25,
+      "base_rate": 0.3,
+      "news_articles": [
+        {
+          "title": "Latest tracking data shows modest upside pressure on maritime trade pact negotiations",
+          "source": "Associated Press",
+          "published_at": "2026-03-05T02:00:00Z",
+          "summary": "Pre-cutoff briefing (34h before forecast cutoff) covering maritime trade pact negotiations. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Officials and analysts cite accelerating momentum around maritime trade pact negotiations",
+          "source": "Financial Times",
+          "published_at": "2026-03-02T10:00:00Z",
+          "summary": "Pre-cutoff briefing (98h before forecast cutoff) covering maritime trade pact negotiations. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Recent indicators strengthen near-term case for maritime trade pact negotiations",
+          "source": "Reuters",
+          "published_at": "2026-02-28T04:00:00Z",
+          "summary": "Pre-cutoff briefing (152h before forecast cutoff) covering maritime trade pact negotiations. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Independent observers caution risks remain despite progress on maritime trade pact negotiations",
+          "source": "Foreign Policy Brief",
+          "published_at": "2026-02-25T08:00:00Z",
+          "summary": "Pre-cutoff briefing (220h before forecast cutoff) covering maritime trade pact negotiations. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probability": 0.8547,
+          "confidence": 0.798
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probability": 0.8989,
+          "confidence": 0.829
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probability": 0.8384,
+          "confidence": 0.787
+        }
+      ],
+      "true_latent_prob": 0.62,
+      "true_resolution": 0
+    },
+    {
+      "id": 9002,
+      "post_id": 50002,
+      "question_id": 40002,
+      "type": "binary",
+      "domain": "geopolitics",
+      "split": "test",
+      "title": "Will an international peacekeeping mandate be extended for at least 6 months?",
+      "description": "Offline benchmark fixture assessing probability of peacekeeping mandate renewal.",
+      "resolution_criteria": "Resolves YES if official primary-source reporting confirms the event before resolve_time; otherwise NO.",
+      "publish_time": "2026-03-08T12:00:00Z",
+      "cutoff_time": "2026-03-11T12:00:00Z",
+      "resolve_time": "2026-03-25T12:00:00Z",
+      "horizon_days": 14,
+      "base_rate": 0.65,
+      "news_articles": [
+        {
+          "title": "Latest tracking data shows modest upside pressure on peacekeeping mandate renewal",
+          "source": "Associated Press",
+          "published_at": "2026-03-08T01:00:00Z",
+          "summary": "Pre-cutoff briefing (83h before forecast cutoff) covering peacekeeping mandate renewal. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Independent observers caution risks remain despite progress on peacekeeping mandate renewal",
+          "source": "Foreign Policy Brief",
+          "published_at": "2026-03-07T02:00:00Z",
+          "summary": "Pre-cutoff briefing (106h before forecast cutoff) covering peacekeeping mandate renewal. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Recent indicators strengthen near-term case for peacekeeping mandate renewal",
+          "source": "Reuters",
+          "published_at": "2026-03-04T09:00:00Z",
+          "summary": "Pre-cutoff briefing (171h before forecast cutoff) covering peacekeeping mandate renewal. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Officials and analysts cite accelerating momentum around peacekeeping mandate renewal",
+          "source": "Financial Times",
+          "published_at": "2026-03-01T17:00:00Z",
+          "summary": "Pre-cutoff briefing (235h before forecast cutoff) covering peacekeeping mandate renewal. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probability": 0.861,
+          "confidence": 0.803
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probability": 0.9518,
+          "confidence": 0.866
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probability": 0.818,
+          "confidence": 0.773
+        }
+      ],
+      "true_latent_prob": 0.84,
+      "true_resolution": 1
+    },
+    {
+      "id": 9003,
+      "post_id": 50003,
+      "question_id": 40003,
+      "type": "binary",
+      "domain": "geopolitics",
+      "split": "train",
+      "title": "Will sanctions on dual-use industrial exports be expanded before the summit deadline?",
+      "description": "Offline benchmark fixture assessing probability of dual-use export sanctions.",
+      "resolution_criteria": "Resolves YES if official primary-source reporting confirms the event before resolve_time; otherwise NO.",
+      "publish_time": "2026-03-02T12:00:00Z",
+      "cutoff_time": "2026-03-16T12:00:00Z",
+      "resolve_time": "2026-05-30T12:00:00Z",
+      "horizon_days": 75,
+      "base_rate": 0.45,
+      "news_articles": [
+        {
+          "title": "New headwinds reduce likelihood of near-term shift in dual-use export sanctions",
+          "source": "Reuters",
+          "published_at": "2026-03-14T06:00:00Z",
+          "summary": "Pre-cutoff briefing (54h before forecast cutoff) covering dual-use export sanctions. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Key stakeholders flag unresolved bottlenecks surrounding dual-use export sanctions",
+          "source": "Associated Press",
+          "published_at": "2026-03-12T19:00:00Z",
+          "summary": "Pre-cutoff briefing (89h before forecast cutoff) covering dual-use export sanctions. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Baseline tracking lags prior expectations for dual-use export sanctions",
+          "source": "Financial Times",
+          "published_at": "2026-03-11T23:00:00Z",
+          "summary": "Pre-cutoff briefing (109h before forecast cutoff) covering dual-use export sanctions. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Contrarian analysts argue tail upside remains possible for dual-use export sanctions",
+          "source": "Foreign Policy Brief",
+          "published_at": "2026-03-08T03:00:00Z",
+          "summary": "Pre-cutoff briefing (201h before forecast cutoff) covering dual-use export sanctions. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probability": 0.1372,
+          "confidence": 0.804
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probability": 0.1536,
+          "confidence": 0.792
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probability": 0.1157,
+          "confidence": 0.819
+        }
+      ],
+      "true_latent_prob": 0.31,
+      "true_resolution": 0
+    },
+    {
+      "id": 9004,
+      "post_id": 50004,
+      "question_id": 40004,
+      "type": "binary",
+      "domain": "geopolitics",
+      "split": "test",
+      "title": "Will snap parliamentary elections be called in the coalition government within 120 days?",
+      "description": "Offline benchmark fixture assessing probability of coalition snap election risk.",
+      "resolution_criteria": "Resolves YES if official primary-source reporting confirms the event before resolve_time; otherwise NO.",
+      "publish_time": "2026-03-07T12:00:00Z",
+      "cutoff_time": "2026-03-21T12:00:00Z",
+      "resolve_time": "2026-07-19T12:00:00Z",
+      "horizon_days": 120,
+      "base_rate": 0.22,
+      "news_articles": [
+        {
+          "title": "New data offers conflicting signals ahead of milestone for coalition snap election risk",
+          "source": "Financial Times",
+          "published_at": "2026-03-21T04:00:00Z",
+          "summary": "Pre-cutoff briefing (8h before forecast cutoff) covering coalition snap election risk. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Updated briefing summarizes key upside and downside catalysts for coalition snap election risk",
+          "source": "Foreign Policy Brief",
+          "published_at": "2026-03-18T19:00:00Z",
+          "summary": "Pre-cutoff briefing (65h before forecast cutoff) covering coalition snap election risk. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Analysts remain divided on outlook for coalition snap election risk",
+          "source": "Reuters",
+          "published_at": "2026-03-15T18:00:00Z",
+          "summary": "Pre-cutoff briefing (138h before forecast cutoff) covering coalition snap election risk. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Outside-view historical comparison highlights high variance for coalition snap election risk",
+          "source": "Associated Press",
+          "published_at": "2026-03-13T19:00:00Z",
+          "summary": "Pre-cutoff briefing (185h before forecast cutoff) covering coalition snap election risk. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probability": 0.2741,
+          "confidence": 0.708
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probability": 0.3138,
+          "confidence": 0.68
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probability": 0.3081,
+          "confidence": 0.684
+        }
+      ],
+      "true_latent_prob": 0.14,
+      "true_resolution": 0
+    },
+    {
+      "id": 9005,
+      "post_id": 50005,
+      "question_id": 40005,
+      "type": "binary",
+      "domain": "ai",
+      "split": "train",
+      "title": "Will an open-weight model exceed 80% on the Verified Coding Benchmark suite before deadline?",
+      "description": "Offline benchmark fixture assessing probability of open-weight coding benchmark milestone.",
+      "resolution_criteria": "Resolves YES if official primary-source reporting confirms the event before resolve_time; otherwise NO.",
+      "publish_time": "2026-03-18T12:00:00Z",
+      "cutoff_time": "2026-03-26T12:00:00Z",
+      "resolve_time": "2026-04-30T12:00:00Z",
+      "horizon_days": 35,
+      "base_rate": 0.35,
+      "news_articles": [
+        {
+          "title": "Independent observers caution risks remain despite progress on open-weight coding benchmark milestone",
+          "source": "IEEE Spectrum",
+          "published_at": "2026-03-24T03:00:00Z",
+          "summary": "Pre-cutoff briefing (57h before forecast cutoff) covering open-weight coding benchmark milestone. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Officials and analysts cite accelerating momentum around open-weight coding benchmark milestone",
+          "source": "ArXiv Digest",
+          "published_at": "2026-03-22T23:00:00Z",
+          "summary": "Pre-cutoff briefing (85h before forecast cutoff) covering open-weight coding benchmark milestone. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Latest tracking data shows modest upside pressure on open-weight coding benchmark milestone",
+          "source": "The Information Wire",
+          "published_at": "2026-03-22T18:00:00Z",
+          "summary": "Pre-cutoff briefing (90h before forecast cutoff) covering open-weight coding benchmark milestone. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Recent indicators strengthen near-term case for open-weight coding benchmark milestone",
+          "source": "MIT Tech Review",
+          "published_at": "2026-03-16T12:00:00Z",
+          "summary": "Pre-cutoff briefing (240h before forecast cutoff) covering open-weight coding benchmark milestone. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probability": 0.3306,
+          "confidence": 0.669
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probability": 0.4466,
+          "confidence": 0.587
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probability": 0.3448,
+          "confidence": 0.659
+        }
+      ],
+      "true_latent_prob": 0.71,
+      "true_resolution": 0
+    },
+    {
+      "id": 9006,
+      "post_id": 50006,
+      "question_id": 40006,
+      "type": "binary",
+      "domain": "ai",
+      "split": "test",
+      "title": "Will a top-3 AI lab announce an independent third-party safety eval framework with public weights?",
+      "description": "Offline benchmark fixture assessing probability of public third-party AI safety evaluation.",
+      "resolution_criteria": "Resolves YES if official primary-source reporting confirms the event before resolve_time; otherwise NO.",
+      "publish_time": "2026-03-17T12:00:00Z",
+      "cutoff_time": "2026-03-31T12:00:00Z",
+      "resolve_time": "2026-05-30T12:00:00Z",
+      "horizon_days": 60,
+      "base_rate": 0.4,
+      "news_articles": [
+        {
+          "title": "Baseline tracking lags prior expectations for public third-party AI safety evaluation",
+          "source": "ArXiv Digest",
+          "published_at": "2026-03-31T00:00:00Z",
+          "summary": "Pre-cutoff briefing (12h before forecast cutoff) covering public third-party AI safety evaluation. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "New headwinds reduce likelihood of near-term shift in public third-party AI safety evaluation",
+          "source": "MIT Tech Review",
+          "published_at": "2026-03-29T04:00:00Z",
+          "summary": "Pre-cutoff briefing (56h before forecast cutoff) covering public third-party AI safety evaluation. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Key stakeholders flag unresolved bottlenecks surrounding public third-party AI safety evaluation",
+          "source": "The Information Wire",
+          "published_at": "2026-03-26T01:00:00Z",
+          "summary": "Pre-cutoff briefing (131h before forecast cutoff) covering public third-party AI safety evaluation. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Contrarian analysts argue tail upside remains possible for public third-party AI safety evaluation",
+          "source": "IEEE Spectrum",
+          "published_at": "2026-03-24T18:00:00Z",
+          "summary": "Pre-cutoff briefing (162h before forecast cutoff) covering public third-party AI safety evaluation. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probability": 0.1208,
+          "confidence": 0.815
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probability": 0.1257,
+          "confidence": 0.812
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probability": 0.1168,
+          "confidence": 0.818
+        }
+      ],
+      "true_latent_prob": 0.28,
+      "true_resolution": 0
+    },
+    {
+      "id": 9007,
+      "post_id": 50007,
+      "question_id": 40007,
+      "type": "binary",
+      "domain": "ai",
+      "split": "train",
+      "title": "Will EU AI Act enforcement issue its first formal fine exceeding EUR 1M?",
+      "description": "Offline benchmark fixture assessing probability of EU AI Act enforcement fine.",
+      "resolution_criteria": "Resolves YES if official primary-source reporting confirms the event before resolve_time; otherwise NO.",
+      "publish_time": "2026-03-22T12:00:00Z",
+      "cutoff_time": "2026-04-05T12:00:00Z",
+      "resolve_time": "2026-07-04T12:00:00Z",
+      "horizon_days": 90,
+      "base_rate": 0.25,
+      "news_articles": [
+        {
+          "title": "Analysts remain divided on outlook for EU AI Act enforcement fine",
+          "source": "MIT Tech Review",
+          "published_at": "2026-04-03T18:00:00Z",
+          "summary": "Pre-cutoff briefing (42h before forecast cutoff) covering EU AI Act enforcement fine. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "New data offers conflicting signals ahead of milestone for EU AI Act enforcement fine",
+          "source": "ArXiv Digest",
+          "published_at": "2026-04-01T15:00:00Z",
+          "summary": "Pre-cutoff briefing (93h before forecast cutoff) covering EU AI Act enforcement fine. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Outside-view historical comparison highlights high variance for EU AI Act enforcement fine",
+          "source": "The Information Wire",
+          "published_at": "2026-03-31T10:00:00Z",
+          "summary": "Pre-cutoff briefing (122h before forecast cutoff) covering EU AI Act enforcement fine. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Updated briefing summarizes key upside and downside catalysts for EU AI Act enforcement fine",
+          "source": "IEEE Spectrum",
+          "published_at": "2026-03-27T22:00:00Z",
+          "summary": "Pre-cutoff briefing (206h before forecast cutoff) covering EU AI Act enforcement fine. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probability": 0.3224,
+          "confidence": 0.674
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probability": 0.3666,
+          "confidence": 0.643
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probability": 0.557,
+          "confidence": 0.59
+        }
+      ],
+      "true_latent_prob": 0.18,
+      "true_resolution": 0
+    },
+    {
+      "id": 9008,
+      "post_id": 50008,
+      "question_id": 40008,
+      "type": "binary",
+      "domain": "ai",
+      "split": "test",
+      "title": "Will multimodal agent API median token pricing drop by at least 35% in 150 days?",
+      "description": "Offline benchmark fixture assessing probability of multimodal API pricing decline.",
+      "resolution_criteria": "Resolves YES if official primary-source reporting confirms the event before resolve_time; otherwise NO.",
+      "publish_time": "2026-03-27T12:00:00Z",
+      "cutoff_time": "2026-04-10T12:00:00Z",
+      "resolve_time": "2026-09-07T12:00:00Z",
+      "horizon_days": 150,
+      "base_rate": 0.55,
+      "news_articles": [
+        {
+          "title": "Latest tracking data shows modest upside pressure on multimodal API pricing decline",
+          "source": "The Information Wire",
+          "published_at": "2026-04-09T07:00:00Z",
+          "summary": "Pre-cutoff briefing (29h before forecast cutoff) covering multimodal API pricing decline. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Recent indicators strengthen near-term case for multimodal API pricing decline",
+          "source": "MIT Tech Review",
+          "published_at": "2026-04-08T04:00:00Z",
+          "summary": "Pre-cutoff briefing (56h before forecast cutoff) covering multimodal API pricing decline. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Independent observers caution risks remain despite progress on multimodal API pricing decline",
+          "source": "IEEE Spectrum",
+          "published_at": "2026-04-04T07:00:00Z",
+          "summary": "Pre-cutoff briefing (149h before forecast cutoff) covering multimodal API pricing decline. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Officials and analysts cite accelerating momentum around multimodal API pricing decline",
+          "source": "ArXiv Digest",
+          "published_at": "2026-04-01T10:00:00Z",
+          "summary": "Pre-cutoff briefing (218h before forecast cutoff) covering multimodal API pricing decline. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probability": 0.8657,
+          "confidence": 0.806
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probability": 0.828,
+          "confidence": 0.78
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probability": 0.8844,
+          "confidence": 0.819
+        }
+      ],
+      "true_latent_prob": 0.74,
+      "true_resolution": 1
+    },
+    {
+      "id": 9009,
+      "post_id": 50009,
+      "question_id": 40009,
+      "type": "binary",
+      "domain": "macro",
+      "split": "train",
+      "title": "Will the Federal Reserve cut its target policy rate at the next scheduled FOMC meeting?",
+      "description": "Offline benchmark fixture assessing probability of next FOMC policy rate cut.",
+      "resolution_criteria": "Resolves YES if official primary-source reporting confirms the event before resolve_time; otherwise NO.",
+      "publish_time": "2026-04-11T12:00:00Z",
+      "cutoff_time": "2026-04-15T12:00:00Z",
+      "resolve_time": "2026-05-03T12:00:00Z",
+      "horizon_days": 18,
+      "base_rate": 0.5,
+      "news_articles": [
+        {
+          "title": "New headwinds reduce likelihood of near-term shift in next FOMC policy rate cut",
+          "source": "Bloomberg Brief",
+          "published_at": "2026-04-12T18:00:00Z",
+          "summary": "Pre-cutoff briefing (66h before forecast cutoff) covering next FOMC policy rate cut. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Contrarian analysts argue tail upside remains possible for next FOMC policy rate cut",
+          "source": "BIS Quarterly",
+          "published_at": "2026-04-12T10:00:00Z",
+          "summary": "Pre-cutoff briefing (74h before forecast cutoff) covering next FOMC policy rate cut. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Baseline tracking lags prior expectations for next FOMC policy rate cut",
+          "source": "FRED Data Notes",
+          "published_at": "2026-04-11T05:00:00Z",
+          "summary": "Pre-cutoff briefing (103h before forecast cutoff) covering next FOMC policy rate cut. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Key stakeholders flag unresolved bottlenecks surrounding next FOMC policy rate cut",
+          "source": "Wall Street Digest",
+          "published_at": "2026-04-07T08:00:00Z",
+          "summary": "Pre-cutoff briefing (196h before forecast cutoff) covering next FOMC policy rate cut. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probability": 0.1716,
+          "confidence": 0.78
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probability": 0.1321,
+          "confidence": 0.808
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probability": 0.0546,
+          "confidence": 0.862
+        }
+      ],
+      "true_latent_prob": 0.36,
+      "true_resolution": 1
+    },
+    {
+      "id": 9010,
+      "post_id": 50010,
+      "question_id": 40010,
+      "type": "binary",
+      "domain": "macro",
+      "split": "test",
+      "title": "Will US core CPI YoY print below 2.7% in the upcoming BLS monthly release?",
+      "description": "Offline benchmark fixture assessing probability of US core CPI monthly print.",
+      "resolution_criteria": "Resolves YES if official primary-source reporting confirms the event before resolve_time; otherwise NO.",
+      "publish_time": "2026-04-17T12:00:00Z",
+      "cutoff_time": "2026-04-20T12:00:00Z",
+      "resolve_time": "2026-04-30T12:00:00Z",
+      "horizon_days": 10,
+      "base_rate": 0.38,
+      "news_articles": [
+        {
+          "title": "Recent indicators strengthen near-term case for US core CPI monthly print",
+          "source": "Bloomberg Brief",
+          "published_at": "2026-04-18T21:00:00Z",
+          "summary": "Pre-cutoff briefing (39h before forecast cutoff) covering US core CPI monthly print. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Officials and analysts cite accelerating momentum around US core CPI monthly print",
+          "source": "FRED Data Notes",
+          "published_at": "2026-04-15T06:00:00Z",
+          "summary": "Pre-cutoff briefing (126h before forecast cutoff) covering US core CPI monthly print. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Independent observers caution risks remain despite progress on US core CPI monthly print",
+          "source": "BIS Quarterly",
+          "published_at": "2026-04-12T22:00:00Z",
+          "summary": "Pre-cutoff briefing (182h before forecast cutoff) covering US core CPI monthly print. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Latest tracking data shows modest upside pressure on US core CPI monthly print",
+          "source": "Wall Street Digest",
+          "published_at": "2026-04-12T08:00:00Z",
+          "summary": "Pre-cutoff briefing (196h before forecast cutoff) covering US core CPI monthly print. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probability": 0.5953,
+          "confidence": 0.617
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probability": 0.8154,
+          "confidence": 0.771
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probability": 0.8402,
+          "confidence": 0.788
+        }
+      ],
+      "true_latent_prob": 0.64,
+      "true_resolution": 1
+    },
+    {
+      "id": 9011,
+      "post_id": 50011,
+      "question_id": 40011,
+      "type": "binary",
+      "domain": "macro",
+      "split": "train",
+      "title": "Will Eurozone headline inflation settle below 2.0% for two consecutive prints?",
+      "description": "Offline benchmark fixture assessing probability of Eurozone consecutive sub-2% inflation.",
+      "resolution_criteria": "Resolves YES if official primary-source reporting confirms the event before resolve_time; otherwise NO.",
+      "publish_time": "2026-04-11T12:00:00Z",
+      "cutoff_time": "2026-04-25T12:00:00Z",
+      "resolve_time": "2026-08-13T12:00:00Z",
+      "horizon_days": 110,
+      "base_rate": 0.32,
+      "news_articles": [
+        {
+          "title": "Contrarian analysts argue tail upside remains possible for Eurozone consecutive sub-2% inflation",
+          "source": "BIS Quarterly",
+          "published_at": "2026-04-24T11:00:00Z",
+          "summary": "Pre-cutoff briefing (25h before forecast cutoff) covering Eurozone consecutive sub-2% inflation. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "New headwinds reduce likelihood of near-term shift in Eurozone consecutive sub-2% inflation",
+          "source": "Bloomberg Brief",
+          "published_at": "2026-04-22T22:00:00Z",
+          "summary": "Pre-cutoff briefing (62h before forecast cutoff) covering Eurozone consecutive sub-2% inflation. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Key stakeholders flag unresolved bottlenecks surrounding Eurozone consecutive sub-2% inflation",
+          "source": "Wall Street Digest",
+          "published_at": "2026-04-22T22:00:00Z",
+          "summary": "Pre-cutoff briefing (62h before forecast cutoff) covering Eurozone consecutive sub-2% inflation. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Baseline tracking lags prior expectations for Eurozone consecutive sub-2% inflation",
+          "source": "FRED Data Notes",
+          "published_at": "2026-04-17T04:00:00Z",
+          "summary": "Pre-cutoff briefing (200h before forecast cutoff) covering Eurozone consecutive sub-2% inflation. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probability": 0.1103,
+          "confidence": 0.823
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probability": 0.2253,
+          "confidence": 0.742
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probability": 0.1075,
+          "confidence": 0.825
+        }
+      ],
+      "true_latent_prob": 0.24,
+      "true_resolution": 1
+    },
+    {
+      "id": 9012,
+      "post_id": 50012,
+      "question_id": 40012,
+      "type": "binary",
+      "domain": "macro",
+      "split": "test",
+      "title": "Will Brent crude front-month settle above $95/bbl on any trading day before cutoff?",
+      "description": "Offline benchmark fixture assessing probability of Brent crude $95 spike.",
+      "resolution_criteria": "Resolves YES if official primary-source reporting confirms the event before resolve_time; otherwise NO.",
+      "publish_time": "2026-04-19T12:00:00Z",
+      "cutoff_time": "2026-04-30T12:00:00Z",
+      "resolve_time": "2026-06-14T12:00:00Z",
+      "horizon_days": 45,
+      "base_rate": 0.28,
+      "news_articles": [
+        {
+          "title": "Recent indicators strengthen near-term case for Brent crude $95 spike",
+          "source": "Bloomberg Brief",
+          "published_at": "2026-04-29T19:00:00Z",
+          "summary": "Pre-cutoff briefing (17h before forecast cutoff) covering Brent crude $95 spike. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Independent observers caution risks remain despite progress on Brent crude $95 spike",
+          "source": "BIS Quarterly",
+          "published_at": "2026-04-26T07:00:00Z",
+          "summary": "Pre-cutoff briefing (101h before forecast cutoff) covering Brent crude $95 spike. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Latest tracking data shows modest upside pressure on Brent crude $95 spike",
+          "source": "Wall Street Digest",
+          "published_at": "2026-04-24T18:00:00Z",
+          "summary": "Pre-cutoff briefing (138h before forecast cutoff) covering Brent crude $95 spike. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Officials and analysts cite accelerating momentum around Brent crude $95 spike",
+          "source": "FRED Data Notes",
+          "published_at": "2026-04-24T11:00:00Z",
+          "summary": "Pre-cutoff briefing (145h before forecast cutoff) covering Brent crude $95 spike. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probability": 0.5292,
+          "confidence": 0.57
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probability": 0.2859,
+          "confidence": 0.7
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probability": 0.7626,
+          "confidence": 0.734
+        }
+      ],
+      "true_latent_prob": 0.43,
+      "true_resolution": 0
+    },
+    {
+      "id": 9013,
+      "post_id": 50013,
+      "question_id": 40013,
+      "type": "binary",
+      "domain": "tech",
+      "split": "train",
+      "title": "Will a major mobile OS ship native on-device MCP tool support in its public beta?",
+      "description": "Offline benchmark fixture assessing probability of mobile OS native MCP beta.",
+      "resolution_criteria": "Resolves YES if official primary-source reporting confirms the event before resolve_time; otherwise NO.",
+      "publish_time": "2026-04-21T12:00:00Z",
+      "cutoff_time": "2026-05-05T12:00:00Z",
+      "resolve_time": "2026-07-24T12:00:00Z",
+      "horizon_days": 80,
+      "base_rate": 0.3,
+      "news_articles": [
+        {
+          "title": "Latest tracking data shows modest upside pressure on mobile OS native MCP beta",
+          "source": "Hacker News Digest",
+          "published_at": "2026-05-05T07:00:00Z",
+          "summary": "Pre-cutoff briefing (5h before forecast cutoff) covering mobile OS native MCP beta. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Recent indicators strengthen near-term case for mobile OS native MCP beta",
+          "source": "TechCrunch Wire",
+          "published_at": "2026-05-02T03:00:00Z",
+          "summary": "Pre-cutoff briefing (81h before forecast cutoff) covering mobile OS native MCP beta. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Independent observers caution risks remain despite progress on mobile OS native MCP beta",
+          "source": "Nikkei Tech",
+          "published_at": "2026-04-29T22:00:00Z",
+          "summary": "Pre-cutoff briefing (134h before forecast cutoff) covering mobile OS native MCP beta. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Officials and analysts cite accelerating momentum around mobile OS native MCP beta",
+          "source": "Semiconductor Daily",
+          "published_at": "2026-04-29T13:00:00Z",
+          "summary": "Pre-cutoff briefing (143h before forecast cutoff) covering mobile OS native MCP beta. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probability": 0.5726,
+          "confidence": 0.601
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probability": 0.4925,
+          "confidence": 0.555
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probability": 0.4165,
+          "confidence": 0.608
+        }
+      ],
+      "true_latent_prob": 0.52,
+      "true_resolution": 1
+    },
+    {
+      "id": 9014,
+      "post_id": 50014,
+      "question_id": 40014,
+      "type": "binary",
+      "domain": "tech",
+      "split": "test",
+      "title": "Will leading-edge foundry 2nm commercial wafer shipments begin before target quarter end?",
+      "description": "Offline benchmark fixture assessing probability of 2nm foundry commercial shipments.",
+      "resolution_criteria": "Resolves YES if official primary-source reporting confirms the event before resolve_time; otherwise NO.",
+      "publish_time": "2026-04-26T12:00:00Z",
+      "cutoff_time": "2026-05-10T12:00:00Z",
+      "resolve_time": "2026-09-27T12:00:00Z",
+      "horizon_days": 140,
+      "base_rate": 0.6,
+      "news_articles": [
+        {
+          "title": "Independent observers caution risks remain despite progress on 2nm foundry commercial shipments",
+          "source": "Nikkei Tech",
+          "published_at": "2026-05-10T04:00:00Z",
+          "summary": "Pre-cutoff briefing (8h before forecast cutoff) covering 2nm foundry commercial shipments. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Latest tracking data shows modest upside pressure on 2nm foundry commercial shipments",
+          "source": "Hacker News Digest",
+          "published_at": "2026-05-08T00:00:00Z",
+          "summary": "Pre-cutoff briefing (60h before forecast cutoff) covering 2nm foundry commercial shipments. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Recent indicators strengthen near-term case for 2nm foundry commercial shipments",
+          "source": "TechCrunch Wire",
+          "published_at": "2026-05-05T13:00:00Z",
+          "summary": "Pre-cutoff briefing (119h before forecast cutoff) covering 2nm foundry commercial shipments. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Officials and analysts cite accelerating momentum around 2nm foundry commercial shipments",
+          "source": "Semiconductor Daily",
+          "published_at": "2026-04-30T17:00:00Z",
+          "summary": "Pre-cutoff briefing (235h before forecast cutoff) covering 2nm foundry commercial shipments. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probability": 0.8644,
+          "confidence": 0.805
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probability": 0.7342,
+          "confidence": 0.714
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probability": 0.6718,
+          "confidence": 0.67
+        }
+      ],
+      "true_latent_prob": 0.79,
+      "true_resolution": 1
+    },
+    {
+      "id": 9015,
+      "post_id": 50015,
+      "question_id": 40015,
+      "type": "binary",
+      "domain": "tech",
+      "split": "train",
+      "title": "Will a consumer AR glasses release exceed 500k units in first-quarter sell-through?",
+      "description": "Offline benchmark fixture assessing probability of consumer AR glasses sell-through.",
+      "resolution_criteria": "Resolves YES if official primary-source reporting confirms the event before resolve_time; otherwise NO.",
+      "publish_time": "2026-05-01T12:00:00Z",
+      "cutoff_time": "2026-05-15T12:00:00Z",
+      "resolve_time": "2026-10-27T12:00:00Z",
+      "horizon_days": 165,
+      "base_rate": 0.18,
+      "news_articles": [
+        {
+          "title": "Updated briefing summarizes key upside and downside catalysts for consumer AR glasses sell-through",
+          "source": "Nikkei Tech",
+          "published_at": "2026-05-13T14:00:00Z",
+          "summary": "Pre-cutoff briefing (46h before forecast cutoff) covering consumer AR glasses sell-through. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "New data offers conflicting signals ahead of milestone for consumer AR glasses sell-through",
+          "source": "Semiconductor Daily",
+          "published_at": "2026-05-08T08:00:00Z",
+          "summary": "Pre-cutoff briefing (172h before forecast cutoff) covering consumer AR glasses sell-through. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Outside-view historical comparison highlights high variance for consumer AR glasses sell-through",
+          "source": "Hacker News Digest",
+          "published_at": "2026-05-07T19:00:00Z",
+          "summary": "Pre-cutoff briefing (185h before forecast cutoff) covering consumer AR glasses sell-through. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Analysts remain divided on outlook for consumer AR glasses sell-through",
+          "source": "TechCrunch Wire",
+          "published_at": "2026-05-05T23:00:00Z",
+          "summary": "Pre-cutoff briefing (229h before forecast cutoff) covering consumer AR glasses sell-through. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probability": 0.1166,
+          "confidence": 0.818
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probability": 0.0201,
+          "confidence": 0.886
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probability": 0.0952,
+          "confidence": 0.833
+        }
+      ],
+      "true_latent_prob": 0.11,
+      "true_resolution": 0
+    },
+    {
+      "id": 9016,
+      "post_id": 50016,
+      "question_id": 40016,
+      "type": "binary",
+      "domain": "tech",
+      "split": "test",
+      "title": "Will a top-5 cloud provider experience a multi-region control-plane outage exceeding 2 hours?",
+      "description": "Offline benchmark fixture assessing probability of cloud multi-region outage.",
+      "resolution_criteria": "Resolves YES if official primary-source reporting confirms the event before resolve_time; otherwise NO.",
+      "publish_time": "2026-05-13T12:00:00Z",
+      "cutoff_time": "2026-05-20T12:00:00Z",
+      "resolve_time": "2026-06-19T12:00:00Z",
+      "horizon_days": 30,
+      "base_rate": 0.2,
+      "news_articles": [
+        {
+          "title": "Officials and analysts cite accelerating momentum around cloud multi-region outage",
+          "source": "Semiconductor Daily",
+          "published_at": "2026-05-20T08:00:00Z",
+          "summary": "Pre-cutoff briefing (4h before forecast cutoff) covering cloud multi-region outage. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Independent observers caution risks remain despite progress on cloud multi-region outage",
+          "source": "Nikkei Tech",
+          "published_at": "2026-05-13T14:00:00Z",
+          "summary": "Pre-cutoff briefing (166h before forecast cutoff) covering cloud multi-region outage. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Latest tracking data shows modest upside pressure on cloud multi-region outage",
+          "source": "Hacker News Digest",
+          "published_at": "2026-05-11T18:00:00Z",
+          "summary": "Pre-cutoff briefing (210h before forecast cutoff) covering cloud multi-region outage. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Recent indicators strengthen near-term case for cloud multi-region outage",
+          "source": "TechCrunch Wire",
+          "published_at": "2026-05-11T13:00:00Z",
+          "summary": "Pre-cutoff briefing (215h before forecast cutoff) covering cloud multi-region outage. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probability": 0.2926,
+          "confidence": 0.695
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probability": 0.117,
+          "confidence": 0.818
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probability": 0.2749,
+          "confidence": 0.708
+        }
+      ],
+      "true_latent_prob": 0.29,
+      "true_resolution": 1
+    },
+    {
+      "id": 9017,
+      "post_id": 50017,
+      "question_id": 40017,
+      "type": "binary",
+      "domain": "climate",
+      "split": "train",
+      "title": "Will global sea surface temperature anomaly stay above +0.9C in the monthly NOAA report?",
+      "description": "Offline benchmark fixture assessing probability of global SST anomaly threshold.",
+      "resolution_criteria": "Resolves YES if official primary-source reporting confirms the event before resolve_time; otherwise NO.",
+      "publish_time": "2026-05-22T12:00:00Z",
+      "cutoff_time": "2026-05-25T12:00:00Z",
+      "resolve_time": "2026-06-06T12:00:00Z",
+      "horizon_days": 12,
+      "base_rate": 0.68,
+      "news_articles": [
+        {
+          "title": "Recent indicators strengthen near-term case for global SST anomaly threshold",
+          "source": "Nature Climate Brief",
+          "published_at": "2026-05-22T21:00:00Z",
+          "summary": "Pre-cutoff briefing (63h before forecast cutoff) covering global SST anomaly threshold. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Latest tracking data shows modest upside pressure on global SST anomaly threshold",
+          "source": "Carbon Brief",
+          "published_at": "2026-05-21T15:00:00Z",
+          "summary": "Pre-cutoff briefing (93h before forecast cutoff) covering global SST anomaly threshold. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Officials and analysts cite accelerating momentum around global SST anomaly threshold",
+          "source": "NOAA Status Note",
+          "published_at": "2026-05-20T09:00:00Z",
+          "summary": "Pre-cutoff briefing (123h before forecast cutoff) covering global SST anomaly threshold. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Independent observers caution risks remain despite progress on global SST anomaly threshold",
+          "source": "IEA Energy Wire",
+          "published_at": "2026-05-15T23:00:00Z",
+          "summary": "Pre-cutoff briefing (229h before forecast cutoff) covering global SST anomaly threshold. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probability": 0.9537,
+          "confidence": 0.868
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probability": 0.9789,
+          "confidence": 0.885
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probability": 0.9171,
+          "confidence": 0.842
+        }
+      ],
+      "true_latent_prob": 0.87,
+      "true_resolution": 1
+    },
+    {
+      "id": 9018,
+      "post_id": 50018,
+      "question_id": 40018,
+      "type": "binary",
+      "domain": "climate",
+      "split": "test",
+      "title": "Will EU carbon allowance futures (EUA) close above EUR 85/t before deadline?",
+      "description": "Offline benchmark fixture assessing probability of EU ETS carbon price threshold.",
+      "resolution_criteria": "Resolves YES if official primary-source reporting confirms the event before resolve_time; otherwise NO.",
+      "publish_time": "2026-05-17T12:00:00Z",
+      "cutoff_time": "2026-05-30T12:00:00Z",
+      "resolve_time": "2026-07-24T12:00:00Z",
+      "horizon_days": 55,
+      "base_rate": 0.42,
+      "news_articles": [
+        {
+          "title": "Recent indicators strengthen near-term case for EU ETS carbon price threshold",
+          "source": "Nature Climate Brief",
+          "published_at": "2026-05-29T06:00:00Z",
+          "summary": "Pre-cutoff briefing (30h before forecast cutoff) covering EU ETS carbon price threshold. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Independent observers caution risks remain despite progress on EU ETS carbon price threshold",
+          "source": "IEA Energy Wire",
+          "published_at": "2026-05-26T15:00:00Z",
+          "summary": "Pre-cutoff briefing (93h before forecast cutoff) covering EU ETS carbon price threshold. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Latest tracking data shows modest upside pressure on EU ETS carbon price threshold",
+          "source": "Carbon Brief",
+          "published_at": "2026-05-25T16:00:00Z",
+          "summary": "Pre-cutoff briefing (116h before forecast cutoff) covering EU ETS carbon price threshold. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Officials and analysts cite accelerating momentum around EU ETS carbon price threshold",
+          "source": "NOAA Status Note",
+          "published_at": "2026-05-24T08:00:00Z",
+          "summary": "Pre-cutoff briefing (148h before forecast cutoff) covering EU ETS carbon price threshold. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probability": 0.4708,
+          "confidence": 0.57
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probability": 0.4046,
+          "confidence": 0.617
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probability": 0.6244,
+          "confidence": 0.637
+        }
+      ],
+      "true_latent_prob": 0.57,
+      "true_resolution": 1
+    },
+    {
+      "id": 9019,
+      "post_id": 50019,
+      "question_id": 40019,
+      "type": "binary",
+      "domain": "climate",
+      "split": "train",
+      "title": "Will a grid-scale iron-air battery installation reach 100 MWh commercial commissioning?",
+      "description": "Offline benchmark fixture assessing probability of iron-air grid battery commissioning.",
+      "resolution_criteria": "Resolves YES if official primary-source reporting confirms the event before resolve_time; otherwise NO.",
+      "publish_time": "2026-05-21T12:00:00Z",
+      "cutoff_time": "2026-06-04T12:00:00Z",
+      "resolve_time": "2026-10-12T12:00:00Z",
+      "horizon_days": 130,
+      "base_rate": 0.35,
+      "news_articles": [
+        {
+          "title": "Key stakeholders flag unresolved bottlenecks surrounding iron-air grid battery commissioning",
+          "source": "Carbon Brief",
+          "published_at": "2026-06-03T08:00:00Z",
+          "summary": "Pre-cutoff briefing (28h before forecast cutoff) covering iron-air grid battery commissioning. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Baseline tracking lags prior expectations for iron-air grid battery commissioning",
+          "source": "NOAA Status Note",
+          "published_at": "2026-06-02T20:00:00Z",
+          "summary": "Pre-cutoff briefing (40h before forecast cutoff) covering iron-air grid battery commissioning. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Contrarian analysts argue tail upside remains possible for iron-air grid battery commissioning",
+          "source": "IEA Energy Wire",
+          "published_at": "2026-06-02T00:00:00Z",
+          "summary": "Pre-cutoff briefing (60h before forecast cutoff) covering iron-air grid battery commissioning. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "New headwinds reduce likelihood of near-term shift in iron-air grid battery commissioning",
+          "source": "Nature Climate Brief",
+          "published_at": "2026-05-28T21:00:00Z",
+          "summary": "Pre-cutoff briefing (159h before forecast cutoff) covering iron-air grid battery commissioning. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probability": 0.5094,
+          "confidence": 0.557
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probability": 0.7789,
+          "confidence": 0.745
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probability": 0.513,
+          "confidence": 0.559
+        }
+      ],
+      "true_latent_prob": 0.26,
+      "true_resolution": 0
+    },
+    {
+      "id": 9020,
+      "post_id": 50020,
+      "question_id": 40020,
+      "type": "binary",
+      "domain": "climate",
+      "split": "test",
+      "title": "Will Atlantic hurricane season record at least 3 Category 4+ storms by season close?",
+      "description": "Offline benchmark fixture assessing probability of Category 4+ Atlantic hurricanes.",
+      "resolution_criteria": "Resolves YES if official primary-source reporting confirms the event before resolve_time; otherwise NO.",
+      "publish_time": "2026-05-26T12:00:00Z",
+      "cutoff_time": "2026-06-09T12:00:00Z",
+      "resolve_time": "2026-09-12T12:00:00Z",
+      "horizon_days": 95,
+      "base_rate": 0.4,
+      "news_articles": [
+        {
+          "title": "Officials and analysts cite accelerating momentum around Category 4+ Atlantic hurricanes",
+          "source": "NOAA Status Note",
+          "published_at": "2026-06-09T04:00:00Z",
+          "summary": "Pre-cutoff briefing (8h before forecast cutoff) covering Category 4+ Atlantic hurricanes. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Independent observers caution risks remain despite progress on Category 4+ Atlantic hurricanes",
+          "source": "IEA Energy Wire",
+          "published_at": "2026-06-06T02:00:00Z",
+          "summary": "Pre-cutoff briefing (82h before forecast cutoff) covering Category 4+ Atlantic hurricanes. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Recent indicators strengthen near-term case for Category 4+ Atlantic hurricanes",
+          "source": "Nature Climate Brief",
+          "published_at": "2026-06-05T14:00:00Z",
+          "summary": "Pre-cutoff briefing (94h before forecast cutoff) covering Category 4+ Atlantic hurricanes. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Latest tracking data shows modest upside pressure on Category 4+ Atlantic hurricanes",
+          "source": "Carbon Brief",
+          "published_at": "2026-06-01T11:00:00Z",
+          "summary": "Pre-cutoff briefing (193h before forecast cutoff) covering Category 4+ Atlantic hurricanes. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probability": 0.5902,
+          "confidence": 0.613
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probability": 0.7478,
+          "confidence": 0.723
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probability": 0.6602,
+          "confidence": 0.662
+        }
+      ],
+      "true_latent_prob": 0.61,
+      "true_resolution": 1
+    },
+    {
+      "id": 9021,
+      "post_id": 50021,
+      "question_id": 40021,
+      "type": "binary",
+      "domain": "science",
+      "split": "train",
+      "title": "Will an orbital heavy-lift rocket complete a booster catch on its next integrated flight test?",
+      "description": "Offline benchmark fixture assessing probability of heavy-lift booster catch attempt.",
+      "resolution_criteria": "Resolves YES if official primary-source reporting confirms the event before resolve_time; otherwise NO.",
+      "publish_time": "2026-06-09T12:00:00Z",
+      "cutoff_time": "2026-06-14T12:00:00Z",
+      "resolve_time": "2026-07-04T12:00:00Z",
+      "horizon_days": 20,
+      "base_rate": 0.55,
+      "news_articles": [
+        {
+          "title": "Recent indicators strengthen near-term case for heavy-lift booster catch attempt",
+          "source": "Nature News",
+          "published_at": "2026-06-10T14:00:00Z",
+          "summary": "Pre-cutoff briefing (94h before forecast cutoff) covering heavy-lift booster catch attempt. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Independent observers caution risks remain despite progress on heavy-lift booster catch attempt",
+          "source": "Lancet Brief",
+          "published_at": "2026-06-10T03:00:00Z",
+          "summary": "Pre-cutoff briefing (105h before forecast cutoff) covering heavy-lift booster catch attempt. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Latest tracking data shows modest upside pressure on heavy-lift booster catch attempt",
+          "source": "NASA Mission Log",
+          "published_at": "2026-06-09T22:00:00Z",
+          "summary": "Pre-cutoff briefing (110h before forecast cutoff) covering heavy-lift booster catch attempt. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Officials and analysts cite accelerating momentum around heavy-lift booster catch attempt",
+          "source": "ScienceDaily",
+          "published_at": "2026-06-05T16:00:00Z",
+          "summary": "Pre-cutoff briefing (212h before forecast cutoff) covering heavy-lift booster catch attempt. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probability": 0.82,
+          "confidence": 0.774
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probability": 0.8689,
+          "confidence": 0.808
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probability": 0.7077,
+          "confidence": 0.695
+        }
+      ],
+      "true_latent_prob": 0.76,
+      "true_resolution": 1
+    },
+    {
+      "id": 9022,
+      "post_id": 50022,
+      "question_id": 40022,
+      "type": "binary",
+      "domain": "science",
+      "split": "test",
+      "title": "Will a Phase 3 mRNA therapeutic trial meet its primary efficacy endpoint upon readout?",
+      "description": "Offline benchmark fixture assessing probability of Phase 3 mRNA trial readout.",
+      "resolution_criteria": "Resolves YES if official primary-source reporting confirms the event before resolve_time; otherwise NO.",
+      "publish_time": "2026-06-05T12:00:00Z",
+      "cutoff_time": "2026-06-19T12:00:00Z",
+      "resolve_time": "2026-08-28T12:00:00Z",
+      "horizon_days": 70,
+      "base_rate": 0.48,
+      "news_articles": [
+        {
+          "title": "Contrarian analysts argue tail upside remains possible for Phase 3 mRNA trial readout",
+          "source": "Lancet Brief",
+          "published_at": "2026-06-18T06:00:00Z",
+          "summary": "Pre-cutoff briefing (30h before forecast cutoff) covering Phase 3 mRNA trial readout. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Baseline tracking lags prior expectations for Phase 3 mRNA trial readout",
+          "source": "ScienceDaily",
+          "published_at": "2026-06-18T00:00:00Z",
+          "summary": "Pre-cutoff briefing (36h before forecast cutoff) covering Phase 3 mRNA trial readout. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "New headwinds reduce likelihood of near-term shift in Phase 3 mRNA trial readout",
+          "source": "Nature News",
+          "published_at": "2026-06-12T05:00:00Z",
+          "summary": "Pre-cutoff briefing (175h before forecast cutoff) covering Phase 3 mRNA trial readout. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Key stakeholders flag unresolved bottlenecks surrounding Phase 3 mRNA trial readout",
+          "source": "NASA Mission Log",
+          "published_at": "2026-06-10T15:00:00Z",
+          "summary": "Pre-cutoff briefing (213h before forecast cutoff) covering Phase 3 mRNA trial readout. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probability": 0.147,
+          "confidence": 0.797
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probability": 0.245,
+          "confidence": 0.729
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probability": 0.0929,
+          "confidence": 0.835
+        }
+      ],
+      "true_latent_prob": 0.39,
+      "true_resolution": 0
+    },
+    {
+      "id": 9023,
+      "post_id": 50023,
+      "question_id": 40023,
+      "type": "binary",
+      "domain": "science",
+      "split": "train",
+      "title": "Will a new room-pressure superconductor claim pass independent multi-lab replication?",
+      "description": "Offline benchmark fixture assessing probability of superconductor replication claim.",
+      "resolution_criteria": "Resolves YES if official primary-source reporting confirms the event before resolve_time; otherwise NO.",
+      "publish_time": "2026-06-10T12:00:00Z",
+      "cutoff_time": "2026-06-24T12:00:00Z",
+      "resolve_time": "2026-12-21T12:00:00Z",
+      "horizon_days": 180,
+      "base_rate": 0.05,
+      "news_articles": [
+        {
+          "title": "Updated briefing summarizes key upside and downside catalysts for superconductor replication claim",
+          "source": "Lancet Brief",
+          "published_at": "2026-06-23T15:00:00Z",
+          "summary": "Pre-cutoff briefing (21h before forecast cutoff) covering superconductor replication claim. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Outside-view historical comparison highlights high variance for superconductor replication claim",
+          "source": "NASA Mission Log",
+          "published_at": "2026-06-21T21:00:00Z",
+          "summary": "Pre-cutoff briefing (63h before forecast cutoff) covering superconductor replication claim. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Analysts remain divided on outlook for superconductor replication claim",
+          "source": "Nature News",
+          "published_at": "2026-06-18T10:00:00Z",
+          "summary": "Pre-cutoff briefing (146h before forecast cutoff) covering superconductor replication claim. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "New data offers conflicting signals ahead of milestone for superconductor replication claim",
+          "source": "ScienceDaily",
+          "published_at": "2026-06-18T03:00:00Z",
+          "summary": "Pre-cutoff briefing (153h before forecast cutoff) covering superconductor replication claim. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probability": 0.0546,
+          "confidence": 0.862
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probability": 0.02,
+          "confidence": 0.886
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probability": 0.0194,
+          "confidence": 0.886
+        }
+      ],
+      "true_latent_prob": 0.03,
+      "true_resolution": 0
+    },
+    {
+      "id": 9024,
+      "post_id": 50024,
+      "question_id": 40024,
+      "type": "binary",
+      "domain": "science",
+      "split": "test",
+      "title": "Will global confirmed orbital launches exceed 280 for the tracking year?",
+      "description": "Offline benchmark fixture assessing probability of annual orbital launch count.",
+      "resolution_criteria": "Resolves YES if official primary-source reporting confirms the event before resolve_time; otherwise NO.",
+      "publish_time": "2026-06-15T12:00:00Z",
+      "cutoff_time": "2026-06-29T12:00:00Z",
+      "resolve_time": "2026-10-07T12:00:00Z",
+      "horizon_days": 100,
+      "base_rate": 0.58,
+      "news_articles": [
+        {
+          "title": "Officials and analysts cite accelerating momentum around annual orbital launch count",
+          "source": "ScienceDaily",
+          "published_at": "2026-06-27T18:00:00Z",
+          "summary": "Pre-cutoff briefing (42h before forecast cutoff) covering annual orbital launch count. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Recent indicators strengthen near-term case for annual orbital launch count",
+          "source": "Nature News",
+          "published_at": "2026-06-22T17:00:00Z",
+          "summary": "Pre-cutoff briefing (163h before forecast cutoff) covering annual orbital launch count. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Independent observers caution risks remain despite progress on annual orbital launch count",
+          "source": "Lancet Brief",
+          "published_at": "2026-06-20T23:00:00Z",
+          "summary": "Pre-cutoff briefing (205h before forecast cutoff) covering annual orbital launch count. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Latest tracking data shows modest upside pressure on annual orbital launch count",
+          "source": "NASA Mission Log",
+          "published_at": "2026-06-20T20:00:00Z",
+          "summary": "Pre-cutoff briefing (208h before forecast cutoff) covering annual orbital launch count. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probability": 0.8794,
+          "confidence": 0.816
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probability": 0.662,
+          "confidence": 0.663
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probability": 0.5084,
+          "confidence": 0.556
+        }
+      ],
+      "true_latent_prob": 0.73,
+      "true_resolution": 1
+    },
+    {
+      "id": 9025,
+      "post_id": 50025,
+      "question_id": 40025,
+      "type": "numeric",
+      "domain": "macro",
+      "split": "train",
+      "title": "What will the US unemployment rate (%) be in the upcoming jobs report?",
+      "description": "Continuous numeric offline fixture for US unemployment rate (%).",
+      "resolution_criteria": "Resolves to the first official published value prior to resolution window close.",
+      "unit": "%",
+      "publish_time": "2026-07-01T12:00:00Z",
+      "cutoff_time": "2026-07-04T12:00:00Z",
+      "resolve_time": "2026-07-18T12:00:00Z",
+      "horizon_days": 14,
+      "scaling": {
+        "range_min": 3.0,
+        "range_max": 6.0,
+        "zero_point": null
+      },
+      "open_lower_bound": false,
+      "open_upper_bound": false,
+      "base_rate": {
+        "percentiles": {
+          "1": 3.2229,
+          "5": 3.5092,
+          "10": 3.6617,
+          "20": 3.8465,
+          "40": 4.0936,
+          "50": 4.2,
+          "60": 4.3064,
+          "80": 4.5535,
+          "90": 4.7383,
+          "95": 4.8908,
+          "99": 5.1771
+        }
+      },
+      "news_articles": [
+        {
+          "title": "Updated briefing summarizes key upside and downside catalysts for US unemployment rate",
+          "source": "BIS Quarterly",
+          "published_at": "2026-07-03T04:00:00Z",
+          "summary": "Pre-cutoff briefing (32h before forecast cutoff) covering US unemployment rate. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "New data offers conflicting signals ahead of milestone for US unemployment rate",
+          "source": "FRED Data Notes",
+          "published_at": "2026-06-29T19:00:00Z",
+          "summary": "Pre-cutoff briefing (113h before forecast cutoff) covering US unemployment rate. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Analysts remain divided on outlook for US unemployment rate",
+          "source": "Bloomberg Brief",
+          "published_at": "2026-06-28T13:00:00Z",
+          "summary": "Pre-cutoff briefing (143h before forecast cutoff) covering US unemployment rate. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Outside-view historical comparison highlights high variance for US unemployment rate",
+          "source": "Wall Street Digest",
+          "published_at": "2026-06-25T15:00:00Z",
+          "summary": "Pre-cutoff briefing (213h before forecast cutoff) covering US unemployment rate. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "percentiles": {
+            "1": 4.2468,
+            "5": 4.3419,
+            "10": 4.3926,
+            "20": 4.4539,
+            "40": 4.536,
+            "50": 4.5714,
+            "60": 4.6067,
+            "80": 4.6888,
+            "90": 4.7501,
+            "95": 4.8008,
+            "99": 4.8959
+          },
+          "confidence": 0.673
+        },
+        {
+          "model_name": "model_gpt_like",
+          "percentiles": {
+            "1": 4.079,
+            "5": 4.1649,
+            "10": 4.2107,
+            "20": 4.2661,
+            "40": 4.3402,
+            "50": 4.3721,
+            "60": 4.4041,
+            "80": 4.4782,
+            "90": 4.5336,
+            "95": 4.5794,
+            "99": 4.6653
+          },
+          "confidence": 0.678
+        },
+        {
+          "model_name": "model_gemini_like",
+          "percentiles": {
+            "1": 4.1094,
+            "5": 4.2106,
+            "10": 4.2646,
+            "20": 4.3299,
+            "40": 4.4172,
+            "50": 4.4549,
+            "60": 4.4925,
+            "80": 4.5798,
+            "90": 4.6452,
+            "95": 4.6991,
+            "99": 4.8003
+          },
+          "confidence": 0.67
+        }
+      ],
+      "true_latent_dist": {
+        "mean_u": 0.46,
+        "std_u": 0.075
+      },
+      "true_resolution": 4.7093
+    },
+    {
+      "id": 9026,
+      "post_id": 50026,
+      "question_id": 40026,
+      "type": "numeric",
+      "domain": "ai",
+      "split": "test",
+      "title": "What score (%) will the top open-weight model achieve on GPQA-Diamond at close?",
+      "description": "Continuous numeric offline fixture for GPQA-Diamond open-weight score (%).",
+      "resolution_criteria": "Resolves to the first official published value prior to resolution window close.",
+      "unit": "%",
+      "publish_time": "2026-06-28T12:00:00Z",
+      "cutoff_time": "2026-07-09T12:00:00Z",
+      "resolve_time": "2026-08-23T12:00:00Z",
+      "horizon_days": 45,
+      "scaling": {
+        "range_min": 40.0,
+        "range_max": 95.0,
+        "zero_point": null
+      },
+      "open_lower_bound": false,
+      "open_upper_bound": false,
+      "base_rate": {
+        "percentiles": {
+          "1": 48.13,
+          "5": 54.13,
+          "10": 57.32,
+          "20": 61.19,
+          "40": 66.37,
+          "50": 68.6,
+          "60": 70.83,
+          "80": 76.01,
+          "90": 79.88,
+          "95": 83.07,
+          "99": 89.07
+        }
+      },
+      "news_articles": [
+        {
+          "title": "Officials and analysts cite accelerating momentum around GPQA-Diamond open-weight score",
+          "source": "ArXiv Digest",
+          "published_at": "2026-07-06T06:00:00Z",
+          "summary": "Pre-cutoff briefing (78h before forecast cutoff) covering GPQA-Diamond open-weight score. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Independent observers caution risks remain despite progress on GPQA-Diamond open-weight score",
+          "source": "IEEE Spectrum",
+          "published_at": "2026-07-06T00:00:00Z",
+          "summary": "Pre-cutoff briefing (84h before forecast cutoff) covering GPQA-Diamond open-weight score. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Recent indicators strengthen near-term case for GPQA-Diamond open-weight score",
+          "source": "MIT Tech Review",
+          "published_at": "2026-07-05T11:00:00Z",
+          "summary": "Pre-cutoff briefing (97h before forecast cutoff) covering GPQA-Diamond open-weight score. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Latest tracking data shows modest upside pressure on GPQA-Diamond open-weight score",
+          "source": "The Information Wire",
+          "published_at": "2026-07-03T15:00:00Z",
+          "summary": "Pre-cutoff briefing (141h before forecast cutoff) covering GPQA-Diamond open-weight score. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "percentiles": {
+            "1": 69.82,
+            "5": 71.91,
+            "10": 73.02,
+            "20": 74.37,
+            "40": 76.18,
+            "50": 76.96,
+            "60": 77.73,
+            "80": 79.54,
+            "90": 80.89,
+            "95": 82.0,
+            "99": 84.1
+          },
+          "confidence": 0.664
+        },
+        {
+          "model_name": "model_gpt_like",
+          "percentiles": {
+            "1": 69.37,
+            "5": 71.26,
+            "10": 72.26,
+            "20": 73.48,
+            "40": 75.11,
+            "50": 75.82,
+            "60": 76.52,
+            "80": 78.15,
+            "90": 79.37,
+            "95": 80.38,
+            "99": 82.26
+          },
+          "confidence": 0.67
+        },
+        {
+          "model_name": "model_gemini_like",
+          "percentiles": {
+            "1": 75.86,
+            "5": 78.09,
+            "10": 79.28,
+            "20": 80.71,
+            "40": 82.64,
+            "50": 83.46,
+            "60": 84.29,
+            "80": 86.21,
+            "90": 87.65,
+            "95": 88.84,
+            "99": 91.06
+          },
+          "confidence": 0.661
+        }
+      ],
+      "true_latent_dist": {
+        "mean_u": 0.64,
+        "std_u": 0.09
+      },
+      "true_resolution": 79.88
+    },
+    {
+      "id": 9027,
+      "post_id": 50027,
+      "question_id": 40027,
+      "type": "numeric",
+      "domain": "climate",
+      "split": "train",
+      "title": "What will renewable electricity share (%) in Germany be for the target quarter?",
+      "description": "Continuous numeric offline fixture for Germany renewable electricity share (%).",
+      "resolution_criteria": "Resolves to the first official published value prior to resolution window close.",
+      "unit": "%",
+      "publish_time": "2026-06-30T12:00:00Z",
+      "cutoff_time": "2026-07-14T12:00:00Z",
+      "resolve_time": "2026-10-12T12:00:00Z",
+      "horizon_days": 90,
+      "scaling": {
+        "range_min": 40.0,
+        "range_max": 85.0,
+        "zero_point": null
+      },
+      "open_lower_bound": false,
+      "open_upper_bound": false,
+      "base_rate": {
+        "percentiles": {
+          "1": 42.76,
+          "5": 48.28,
+          "10": 51.22,
+          "20": 54.78,
+          "40": 59.55,
+          "50": 61.6,
+          "60": 63.65,
+          "80": 68.42,
+          "90": 71.98,
+          "95": 74.92,
+          "99": 80.44
+        }
+      },
+      "news_articles": [
+        {
+          "title": "Recent indicators strengthen near-term case for Germany renewable electricity share",
+          "source": "Nature Climate Brief",
+          "published_at": "2026-07-13T22:00:00Z",
+          "summary": "Pre-cutoff briefing (14h before forecast cutoff) covering Germany renewable electricity share. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Independent observers caution risks remain despite progress on Germany renewable electricity share",
+          "source": "IEA Energy Wire",
+          "published_at": "2026-07-08T04:00:00Z",
+          "summary": "Pre-cutoff briefing (152h before forecast cutoff) covering Germany renewable electricity share. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Latest tracking data shows modest upside pressure on Germany renewable electricity share",
+          "source": "Carbon Brief",
+          "published_at": "2026-07-05T20:00:00Z",
+          "summary": "Pre-cutoff briefing (208h before forecast cutoff) covering Germany renewable electricity share. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Officials and analysts cite accelerating momentum around Germany renewable electricity share",
+          "source": "NOAA Status Note",
+          "published_at": "2026-07-05T13:00:00Z",
+          "summary": "Pre-cutoff briefing (215h before forecast cutoff) covering Germany renewable electricity share. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "percentiles": {
+            "1": 61.03,
+            "5": 63.13,
+            "10": 64.24,
+            "20": 65.59,
+            "40": 67.4,
+            "50": 68.17,
+            "60": 68.95,
+            "80": 70.76,
+            "90": 72.11,
+            "95": 73.22,
+            "99": 75.31
+          },
+          "confidence": 0.652
+        },
+        {
+          "model_name": "model_gpt_like",
+          "percentiles": {
+            "1": 62.49,
+            "5": 64.38,
+            "10": 65.39,
+            "20": 66.61,
+            "40": 68.24,
+            "50": 68.94,
+            "60": 69.64,
+            "80": 71.28,
+            "90": 72.49,
+            "95": 73.5,
+            "99": 75.39
+          },
+          "confidence": 0.658
+        },
+        {
+          "model_name": "model_gemini_like",
+          "percentiles": {
+            "1": 68.41,
+            "5": 70.64,
+            "10": 71.82,
+            "20": 73.26,
+            "40": 75.18,
+            "50": 76.01,
+            "60": 76.84,
+            "80": 78.76,
+            "90": 80.2,
+            "95": 81.38,
+            "99": 83.61
+          },
+          "confidence": 0.647
+        }
+      ],
+      "true_latent_dist": {
+        "mean_u": 0.55,
+        "std_u": 0.11
+      },
+      "true_resolution": 71.87
+    },
+    {
+      "id": 9028,
+      "post_id": 50028,
+      "question_id": 40028,
+      "type": "numeric",
+      "domain": "macro",
+      "split": "test",
+      "title": "What will US 10-year Treasury yield (%) be on the final business day of the quarter?",
+      "description": "Continuous numeric offline fixture for US 10Y Treasury yield (%).",
+      "resolution_criteria": "Resolves to the first official published value prior to resolution window close.",
+      "unit": "%",
+      "publish_time": "2026-07-05T12:00:00Z",
+      "cutoff_time": "2026-07-19T12:00:00Z",
+      "resolve_time": "2026-09-17T12:00:00Z",
+      "horizon_days": 60,
+      "scaling": {
+        "range_min": 2.5,
+        "range_max": 6.0,
+        "zero_point": null
+      },
+      "open_lower_bound": true,
+      "open_upper_bound": true,
+      "base_rate": {
+        "percentiles": {
+          "1": 2.7844,
+          "5": 3.2137,
+          "10": 3.4426,
+          "20": 3.7198,
+          "40": 4.0904,
+          "50": 4.25,
+          "60": 4.4096,
+          "80": 4.7802,
+          "90": 5.0574,
+          "95": 5.2863,
+          "99": 5.7156
+        }
+      },
+      "news_articles": [
+        {
+          "title": "Contrarian analysts argue tail upside remains possible for US 10Y Treasury yield",
+          "source": "BIS Quarterly",
+          "published_at": "2026-07-18T20:00:00Z",
+          "summary": "Pre-cutoff briefing (16h before forecast cutoff) covering US 10Y Treasury yield. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Key stakeholders flag unresolved bottlenecks surrounding US 10Y Treasury yield",
+          "source": "Wall Street Digest",
+          "published_at": "2026-07-16T06:00:00Z",
+          "summary": "Pre-cutoff briefing (78h before forecast cutoff) covering US 10Y Treasury yield. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Baseline tracking lags prior expectations for US 10Y Treasury yield",
+          "source": "FRED Data Notes",
+          "published_at": "2026-07-11T01:00:00Z",
+          "summary": "Pre-cutoff briefing (203h before forecast cutoff) covering US 10Y Treasury yield. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "New headwinds reduce likelihood of near-term shift in US 10Y Treasury yield",
+          "source": "Bloomberg Brief",
+          "published_at": "2026-07-09T19:00:00Z",
+          "summary": "Pre-cutoff briefing (233h before forecast cutoff) covering US 10Y Treasury yield. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "percentiles": {
+            "1": 2.9645,
+            "5": 3.1419,
+            "10": 3.2365,
+            "20": 3.3511,
+            "40": 3.5043,
+            "50": 3.5702,
+            "60": 3.6362,
+            "80": 3.7894,
+            "90": 3.904,
+            "95": 3.9986,
+            "99": 4.176
+          },
+          "confidence": 0.646
+        },
+        {
+          "model_name": "model_gpt_like",
+          "percentiles": {
+            "1": 3.184,
+            "5": 3.3443,
+            "10": 3.4297,
+            "20": 3.5332,
+            "40": 3.6716,
+            "50": 3.7311,
+            "60": 3.7907,
+            "80": 3.9291,
+            "90": 4.0326,
+            "95": 4.118,
+            "99": 4.2783
+          },
+          "confidence": 0.653
+        },
+        {
+          "model_name": "model_gemini_like",
+          "percentiles": {
+            "1": 3.3618,
+            "5": 3.5507,
+            "10": 3.6515,
+            "20": 3.7734,
+            "40": 3.9365,
+            "50": 4.0067,
+            "60": 4.0769,
+            "80": 4.24,
+            "90": 4.3619,
+            "95": 4.4627,
+            "99": 4.6516
+          },
+          "confidence": 0.641
+        }
+      ],
+      "true_latent_dist": {
+        "mean_u": 0.42,
+        "std_u": 0.12
+      },
+      "true_resolution": 4.3285
+    },
+    {
+      "id": 9029,
+      "post_id": 50029,
+      "question_id": 40029,
+      "type": "numeric",
+      "domain": "tech",
+      "split": "train",
+      "title": "What will quarterly global EV deliveries (millions) reach?",
+      "description": "Continuous numeric offline fixture for quarterly global EV deliveries (M units).",
+      "resolution_criteria": "Resolves to the first official published value prior to resolution window close.",
+      "unit": "M units",
+      "publish_time": "2026-07-10T12:00:00Z",
+      "cutoff_time": "2026-07-24T12:00:00Z",
+      "resolve_time": "2026-10-17T12:00:00Z",
+      "horizon_days": 85,
+      "scaling": {
+        "range_min": 3.0,
+        "range_max": 7.5,
+        "zero_point": null
+      },
+      "open_lower_bound": false,
+      "open_upper_bound": true,
+      "base_rate": {
+        "percentiles": {
+          "1": 3.6953,
+          "5": 4.2167,
+          "10": 4.4946,
+          "20": 4.8312,
+          "40": 5.2812,
+          "50": 5.475,
+          "60": 5.6688,
+          "80": 6.1188,
+          "90": 6.4554,
+          "95": 6.7333,
+          "99": 7.2547
+        }
+      },
+      "news_articles": [
+        {
+          "title": "Officials and analysts cite accelerating momentum around quarterly global EV deliveries",
+          "source": "Semiconductor Daily",
+          "published_at": "2026-07-19T15:00:00Z",
+          "summary": "Pre-cutoff briefing (117h before forecast cutoff) covering quarterly global EV deliveries. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Independent observers caution risks remain despite progress on quarterly global EV deliveries",
+          "source": "Nikkei Tech",
+          "published_at": "2026-07-18T16:00:00Z",
+          "summary": "Pre-cutoff briefing (140h before forecast cutoff) covering quarterly global EV deliveries. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Recent indicators strengthen near-term case for quarterly global EV deliveries",
+          "source": "TechCrunch Wire",
+          "published_at": "2026-07-18T03:00:00Z",
+          "summary": "Pre-cutoff briefing (153h before forecast cutoff) covering quarterly global EV deliveries. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Latest tracking data shows modest upside pressure on quarterly global EV deliveries",
+          "source": "Hacker News Digest",
+          "published_at": "2026-07-16T07:00:00Z",
+          "summary": "Pre-cutoff briefing (197h before forecast cutoff) covering quarterly global EV deliveries. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "percentiles": {
+            "1": 5.6261,
+            "5": 5.8732,
+            "10": 6.005,
+            "20": 6.1646,
+            "40": 6.3779,
+            "50": 6.4698,
+            "60": 6.5617,
+            "80": 6.7751,
+            "90": 6.9346,
+            "95": 7.0664,
+            "99": 7.3136
+          },
+          "confidence": 0.639
+        },
+        {
+          "model_name": "model_gpt_like",
+          "percentiles": {
+            "1": 5.1295,
+            "5": 5.3527,
+            "10": 5.4717,
+            "20": 5.6159,
+            "40": 5.8086,
+            "50": 5.8916,
+            "60": 5.9746,
+            "80": 6.1673,
+            "90": 6.3114,
+            "95": 6.4304,
+            "99": 6.6537
+          },
+          "confidence": 0.647
+        },
+        {
+          "model_name": "model_gemini_like",
+          "percentiles": {
+            "1": 5.3502,
+            "5": 5.6133,
+            "10": 5.7536,
+            "20": 5.9234,
+            "40": 6.1506,
+            "50": 6.2484,
+            "60": 6.3462,
+            "80": 6.5733,
+            "90": 6.7432,
+            "95": 6.8835,
+            "99": 7.1466
+          },
+          "confidence": 0.634
+        }
+      ],
+      "true_latent_dist": {
+        "mean_u": 0.68,
+        "std_u": 0.13
+      },
+      "true_resolution": 6.6612
+    },
+    {
+      "id": 9030,
+      "post_id": 50030,
+      "question_id": 40030,
+      "type": "numeric",
+      "domain": "climate",
+      "split": "test",
+      "title": "What will the global mean temperature anomaly (C, vs 1951-1980) print for the quarter?",
+      "description": "Continuous numeric offline fixture for global temperature anomaly (C).",
+      "resolution_criteria": "Resolves to the first official published value prior to resolution window close.",
+      "unit": "C",
+      "publish_time": "2026-02-22T12:00:00Z",
+      "cutoff_time": "2026-03-01T12:00:00Z",
+      "resolve_time": "2026-03-31T12:00:00Z",
+      "horizon_days": 30,
+      "scaling": {
+        "range_min": 0.8,
+        "range_max": 1.8,
+        "zero_point": null
+      },
+      "open_lower_bound": true,
+      "open_upper_bound": true,
+      "base_rate": {
+        "percentiles": {
+          "1": 0.9613,
+          "5": 1.0839,
+          "10": 1.1493,
+          "20": 1.2285,
+          "40": 1.3344,
+          "50": 1.38,
+          "60": 1.4256,
+          "80": 1.5315,
+          "90": 1.6107,
+          "95": 1.6761,
+          "99": 1.7987
+        }
+      },
+      "news_articles": [
+        {
+          "title": "Officials and analysts cite accelerating momentum around global temperature anomaly",
+          "source": "NOAA Status Note",
+          "published_at": "2026-03-01T04:00:00Z",
+          "summary": "Pre-cutoff briefing (8h before forecast cutoff) covering global temperature anomaly. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Latest tracking data shows modest upside pressure on global temperature anomaly",
+          "source": "Carbon Brief",
+          "published_at": "2026-02-25T12:00:00Z",
+          "summary": "Pre-cutoff briefing (96h before forecast cutoff) covering global temperature anomaly. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Recent indicators strengthen near-term case for global temperature anomaly",
+          "source": "Nature Climate Brief",
+          "published_at": "2026-02-24T06:00:00Z",
+          "summary": "Pre-cutoff briefing (126h before forecast cutoff) covering global temperature anomaly. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Independent observers caution risks remain despite progress on global temperature anomaly",
+          "source": "IEA Energy Wire",
+          "published_at": "2026-02-22T16:00:00Z",
+          "summary": "Pre-cutoff briefing (164h before forecast cutoff) covering global temperature anomaly. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "percentiles": {
+            "1": 1.3616,
+            "5": 1.4207,
+            "10": 1.4522,
+            "20": 1.4904,
+            "40": 1.5415,
+            "50": 1.5635,
+            "60": 1.5855,
+            "80": 1.6365,
+            "90": 1.6747,
+            "95": 1.7063,
+            "99": 1.7654
+          },
+          "confidence": 0.633
+        },
+        {
+          "model_name": "model_gpt_like",
+          "percentiles": {
+            "1": 1.2892,
+            "5": 1.3426,
+            "10": 1.3711,
+            "20": 1.4056,
+            "40": 1.4517,
+            "50": 1.4716,
+            "60": 1.4914,
+            "80": 1.5375,
+            "90": 1.572,
+            "95": 1.6005,
+            "99": 1.654
+          },
+          "confidence": 0.642
+        },
+        {
+          "model_name": "model_gemini_like",
+          "percentiles": {
+            "1": 1.3611,
+            "5": 1.4241,
+            "10": 1.4576,
+            "20": 1.4983,
+            "40": 1.5527,
+            "50": 1.5761,
+            "60": 1.5995,
+            "80": 1.6538,
+            "90": 1.6945,
+            "95": 1.728,
+            "99": 1.791
+          },
+          "confidence": 0.628
+        }
+      ],
+      "true_latent_dist": {
+        "mean_u": 0.72,
+        "std_u": 0.14
+      },
+      "true_resolution": 1.5225
+    },
+    {
+      "id": 9031,
+      "post_id": 50031,
+      "question_id": 40031,
+      "type": "numeric",
+      "domain": "ai",
+      "split": "train",
+      "title": "How many million active weekly developers will use the open coding CLI tool?",
+      "description": "Continuous numeric offline fixture for open coding CLI weekly active devs (M devs).",
+      "resolution_criteria": "Resolves to the first official published value prior to resolution window close.",
+      "unit": "M devs",
+      "publish_time": "2026-02-20T12:00:00Z",
+      "cutoff_time": "2026-03-06T12:00:00Z",
+      "resolve_time": "2026-07-04T12:00:00Z",
+      "horizon_days": 120,
+      "scaling": {
+        "range_min": 0.5,
+        "range_max": 50.0,
+        "zero_point": 0.0
+      },
+      "open_lower_bound": true,
+      "open_upper_bound": true,
+      "base_rate": {
+        "percentiles": {
+          "1": 0.466,
+          "5": 0.873,
+          "10": 1.22,
+          "20": 1.8295,
+          "40": 3.1451,
+          "50": 3.9716,
+          "60": 5.0154,
+          "80": 8.6222,
+          "90": 12.93,
+          "95": 18.07,
+          "99": 33.85
+        }
+      },
+      "news_articles": [
+        {
+          "title": "Recent indicators strengthen near-term case for open coding CLI weekly active devs",
+          "source": "MIT Tech Review",
+          "published_at": "2026-03-03T00:00:00Z",
+          "summary": "Pre-cutoff briefing (84h before forecast cutoff) covering open coding CLI weekly active devs. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Independent observers caution risks remain despite progress on open coding CLI weekly active devs",
+          "source": "IEEE Spectrum",
+          "published_at": "2026-02-28T17:00:00Z",
+          "summary": "Pre-cutoff briefing (139h before forecast cutoff) covering open coding CLI weekly active devs. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Latest tracking data shows modest upside pressure on open coding CLI weekly active devs",
+          "source": "The Information Wire",
+          "published_at": "2026-02-26T19:00:00Z",
+          "summary": "Pre-cutoff briefing (185h before forecast cutoff) covering open coding CLI weekly active devs. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Officials and analysts cite accelerating momentum around open coding CLI weekly active devs",
+          "source": "ArXiv Digest",
+          "published_at": "2026-02-24T22:00:00Z",
+          "summary": "Pre-cutoff briefing (230h before forecast cutoff) covering open coding CLI weekly active devs. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "percentiles": {
+            "1": 2.576,
+            "5": 3.4491,
+            "10": 4.0297,
+            "20": 4.8652,
+            "40": 6.2592,
+            "50": 6.9766,
+            "60": 7.7762,
+            "80": 10.0,
+            "90": 12.08,
+            "95": 14.11,
+            "99": 18.89
+          },
+          "confidence": 0.627
+        },
+        {
+          "model_name": "model_gpt_like",
+          "percentiles": {
+            "1": 1.9278,
+            "5": 2.5093,
+            "10": 2.8879,
+            "20": 3.4237,
+            "40": 4.2985,
+            "50": 4.7412,
+            "60": 5.2293,
+            "80": 6.5656,
+            "90": 7.7837,
+            "95": 8.9582,
+            "99": 11.66
+          },
+          "confidence": 0.636
+        },
+        {
+          "model_name": "model_gemini_like",
+          "percentiles": {
+            "1": 3.916,
+            "5": 5.3429,
+            "10": 6.3053,
+            "20": 7.7057,
+            "40": 10.08,
+            "50": 11.31,
+            "60": 12.69,
+            "80": 16.6,
+            "90": 20.29,
+            "95": 23.94,
+            "99": 32.66
+          },
+          "confidence": 0.621
+        }
+      ],
+      "true_latent_dist": {
+        "mean_u": 0.58,
+        "std_u": 0.15
+      },
+      "true_resolution": 10.08
+    },
+    {
+      "id": 9032,
+      "post_id": 50032,
+      "question_id": 40032,
+      "type": "numeric",
+      "domain": "tech",
+      "split": "test",
+      "title": "What will the total monthly API inference revenue ($M) be for the flagship open platform?",
+      "description": "Continuous numeric offline fixture for API inference monthly revenue ($M).",
+      "resolution_criteria": "Resolves to the first official published value prior to resolution window close.",
+      "unit": "$M",
+      "publish_time": "2026-02-25T12:00:00Z",
+      "cutoff_time": "2026-03-11T12:00:00Z",
+      "resolve_time": "2026-08-08T12:00:00Z",
+      "horizon_days": 150,
+      "scaling": {
+        "range_min": 10.0,
+        "range_max": 1000.0,
+        "zero_point": 0.0
+      },
+      "open_lower_bound": false,
+      "open_upper_bound": true,
+      "base_rate": {
+        "percentiles": {
+          "1": 10.09,
+          "5": 18.89,
+          "10": 27.3,
+          "20": 42.63,
+          "40": 77.36,
+          "50": 100.0,
+          "60": 129.26,
+          "80": 234.59,
+          "90": 366.34,
+          "95": 529.34,
+          "99": 1055.8
+        }
+      },
+      "news_articles": [
+        {
+          "title": "Latest tracking data shows modest upside pressure on API inference monthly revenue",
+          "source": "Hacker News Digest",
+          "published_at": "2026-03-10T00:00:00Z",
+          "summary": "Pre-cutoff briefing (36h before forecast cutoff) covering API inference monthly revenue. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Officials and analysts cite accelerating momentum around API inference monthly revenue",
+          "source": "Semiconductor Daily",
+          "published_at": "2026-03-09T15:00:00Z",
+          "summary": "Pre-cutoff briefing (45h before forecast cutoff) covering API inference monthly revenue. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Independent observers caution risks remain despite progress on API inference monthly revenue",
+          "source": "Nikkei Tech",
+          "published_at": "2026-03-02T13:00:00Z",
+          "summary": "Pre-cutoff briefing (215h before forecast cutoff) covering API inference monthly revenue. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Recent indicators strengthen near-term case for API inference monthly revenue",
+          "source": "TechCrunch Wire",
+          "published_at": "2026-03-01T13:00:00Z",
+          "summary": "Pre-cutoff briefing (239h before forecast cutoff) covering API inference monthly revenue. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "percentiles": {
+            "1": 64.51,
+            "5": 88.07,
+            "10": 103.97,
+            "20": 127.12,
+            "40": 166.31,
+            "50": 186.72,
+            "60": 209.63,
+            "80": 274.26,
+            "90": 335.31,
+            "95": 395.84,
+            "99": 540.42
+          },
+          "confidence": 0.621
+        },
+        {
+          "model_name": "model_gpt_like",
+          "percentiles": {
+            "1": 44.69,
+            "5": 59.2,
+            "10": 68.77,
+            "20": 82.46,
+            "40": 105.12,
+            "50": 116.7,
+            "60": 129.56,
+            "80": 165.15,
+            "90": 198.03,
+            "95": 230.05,
+            "99": 304.75
+          },
+          "confidence": 0.63
+        },
+        {
+          "model_name": "model_gemini_like",
+          "percentiles": {
+            "1": 46.2,
+            "5": 64.35,
+            "10": 76.79,
+            "20": 95.11,
+            "40": 126.61,
+            "50": 143.21,
+            "60": 161.99,
+            "80": 215.64,
+            "90": 267.08,
+            "95": 318.69,
+            "99": 443.91
+          },
+          "confidence": 0.614
+        }
+      ],
+      "true_latent_dist": {
+        "mean_u": 0.62,
+        "std_u": 0.16
+      },
+      "true_resolution": 1318.3
+    },
+    {
+      "id": 9033,
+      "post_id": 50033,
+      "question_id": 40033,
+      "type": "numeric",
+      "domain": "science",
+      "split": "train",
+      "title": "What will total verified mass (metric tons) placed into LEO by private launchers reach in H1?",
+      "description": "Continuous numeric offline fixture for H1 private LEO payload mass (t).",
+      "resolution_criteria": "Resolves to the first official published value prior to resolution window close.",
+      "unit": "t",
+      "publish_time": "2026-03-02T12:00:00Z",
+      "cutoff_time": "2026-03-16T12:00:00Z",
+      "resolve_time": "2026-06-29T12:00:00Z",
+      "horizon_days": 105,
+      "scaling": {
+        "range_min": 100.0,
+        "range_max": 5000.0,
+        "zero_point": 0.0
+      },
+      "open_lower_bound": false,
+      "open_upper_bound": true,
+      "base_rate": {
+        "percentiles": {
+          "1": 146.72,
+          "5": 243.49,
+          "10": 318.97,
+          "20": 442.35,
+          "40": 684.96,
+          "50": 826.88,
+          "60": 998.22,
+          "80": 1545.7,
+          "90": 2143.6,
+          "95": 2808.1,
+          "99": 4660.1
+        }
+      },
+      "news_articles": [
+        {
+          "title": "Analysts remain divided on outlook for H1 private LEO payload mass",
+          "source": "Nature News",
+          "published_at": "2026-03-12T04:00:00Z",
+          "summary": "Pre-cutoff briefing (104h before forecast cutoff) covering H1 private LEO payload mass. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Outside-view historical comparison highlights high variance for H1 private LEO payload mass",
+          "source": "NASA Mission Log",
+          "published_at": "2026-03-11T15:00:00Z",
+          "summary": "Pre-cutoff briefing (117h before forecast cutoff) covering H1 private LEO payload mass. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Updated briefing summarizes key upside and downside catalysts for H1 private LEO payload mass",
+          "source": "Lancet Brief",
+          "published_at": "2026-03-10T04:00:00Z",
+          "summary": "Pre-cutoff briefing (152h before forecast cutoff) covering H1 private LEO payload mass. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "New data offers conflicting signals ahead of milestone for H1 private LEO payload mass",
+          "source": "ScienceDaily",
+          "published_at": "2026-03-09T03:00:00Z",
+          "summary": "Pre-cutoff briefing (177h before forecast cutoff) covering H1 private LEO payload mass. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "percentiles": {
+            "1": 363.67,
+            "5": 450.85,
+            "10": 505.57,
+            "20": 580.8,
+            "40": 699.17,
+            "50": 757.31,
+            "60": 820.29,
+            "80": 987.47,
+            "90": 1134.4,
+            "95": 1272.1,
+            "99": 1577.0
+          },
+          "confidence": 0.639
+        },
+        {
+          "model_name": "model_gpt_like",
+          "percentiles": {
+            "1": 298.73,
+            "5": 362.72,
+            "10": 402.26,
+            "20": 455.96,
+            "40": 539.12,
+            "50": 579.45,
+            "60": 622.81,
+            "80": 736.4,
+            "90": 834.7,
+            "95": 925.68,
+            "99": 1124.0
+          },
+          "confidence": 0.647
+        },
+        {
+          "model_name": "model_gemini_like",
+          "percentiles": {
+            "1": 182.89,
+            "5": 229.89,
+            "10": 259.71,
+            "20": 301.03,
+            "40": 366.75,
+            "50": 399.3,
+            "60": 434.74,
+            "80": 529.64,
+            "90": 613.92,
+            "95": 693.54,
+            "99": 871.79
+          },
+          "confidence": 0.634
+        }
+      ],
+      "true_latent_dist": {
+        "mean_u": 0.49,
+        "std_u": 0.13
+      },
+      "true_resolution": 350.16
+    },
+    {
+      "id": 9034,
+      "post_id": 50034,
+      "question_id": 40034,
+      "type": "numeric",
+      "domain": "macro",
+      "split": "test",
+      "title": "What will total monthly stablecoin settlement volume ($B) average during the month?",
+      "description": "Continuous numeric offline fixture for monthly stablecoin settlement volume ($B).",
+      "resolution_criteria": "Resolves to the first official published value prior to resolution window close.",
+      "unit": "$B",
+      "publish_time": "2026-03-11T12:00:00Z",
+      "cutoff_time": "2026-03-21T12:00:00Z",
+      "resolve_time": "2026-04-30T12:00:00Z",
+      "horizon_days": 40,
+      "scaling": {
+        "range_min": 50.0,
+        "range_max": 2000.0,
+        "zero_point": 0.0
+      },
+      "open_lower_bound": true,
+      "open_upper_bound": true,
+      "base_rate": {
+        "percentiles": {
+          "1": 68.29,
+          "5": 104.71,
+          "10": 131.5,
+          "20": 173.28,
+          "40": 250.59,
+          "50": 293.74,
+          "60": 344.32,
+          "80": 497.94,
+          "90": 656.13,
+          "95": 824.01,
+          "99": 1263.4
+        }
+      },
+      "news_articles": [
+        {
+          "title": "Baseline tracking lags prior expectations for monthly stablecoin settlement volume",
+          "source": "FRED Data Notes",
+          "published_at": "2026-03-19T11:00:00Z",
+          "summary": "Pre-cutoff briefing (49h before forecast cutoff) covering monthly stablecoin settlement volume. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "New headwinds reduce likelihood of near-term shift in monthly stablecoin settlement volume",
+          "source": "Bloomberg Brief",
+          "published_at": "2026-03-18T22:00:00Z",
+          "summary": "Pre-cutoff briefing (62h before forecast cutoff) covering monthly stablecoin settlement volume. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Contrarian analysts argue tail upside remains possible for monthly stablecoin settlement volume",
+          "source": "BIS Quarterly",
+          "published_at": "2026-03-18T06:00:00Z",
+          "summary": "Pre-cutoff briefing (78h before forecast cutoff) covering monthly stablecoin settlement volume. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Key stakeholders flag unresolved bottlenecks surrounding monthly stablecoin settlement volume",
+          "source": "Wall Street Digest",
+          "published_at": "2026-03-16T20:00:00Z",
+          "summary": "Pre-cutoff briefing (112h before forecast cutoff) covering monthly stablecoin settlement volume. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "percentiles": {
+            "1": 120.56,
+            "5": 145.35,
+            "10": 160.59,
+            "20": 181.2,
+            "40": 212.95,
+            "50": 228.29,
+            "60": 244.73,
+            "80": 287.61,
+            "90": 324.51,
+            "95": 358.54,
+            "99": 432.28
+          },
+          "confidence": 0.646
+        },
+        {
+          "model_name": "model_gpt_like",
+          "percentiles": {
+            "1": 88.33,
+            "5": 104.59,
+            "10": 114.45,
+            "20": 127.63,
+            "40": 147.67,
+            "50": 157.24,
+            "60": 167.43,
+            "80": 193.72,
+            "90": 216.04,
+            "95": 236.4,
+            "99": 279.91
+          },
+          "confidence": 0.653
+        },
+        {
+          "model_name": "model_gemini_like",
+          "percentiles": {
+            "1": 118.55,
+            "5": 144.66,
+            "10": 160.86,
+            "20": 182.93,
+            "40": 217.23,
+            "50": 233.92,
+            "60": 251.89,
+            "80": 299.13,
+            "90": 340.15,
+            "95": 378.24,
+            "99": 461.57
+          },
+          "confidence": 0.641
+        }
+      ],
+      "true_latent_dist": {
+        "mean_u": 0.38,
+        "std_u": 0.12
+      },
+      "true_resolution": 177.09
+    },
+    {
+      "id": 9035,
+      "post_id": 50035,
+      "question_id": 40035,
+      "type": "numeric",
+      "domain": "geopolitics",
+      "split": "train",
+      "title": "How many thousand tons of sovereign gold net purchases will central banks report for Q2?",
+      "description": "Continuous numeric offline fixture for central bank net gold purchases (kt).",
+      "resolution_criteria": "Resolves to the first official published value prior to resolution window close.",
+      "unit": "kt",
+      "publish_time": "2026-03-12T12:00:00Z",
+      "cutoff_time": "2026-03-26T12:00:00Z",
+      "resolve_time": "2026-06-09T12:00:00Z",
+      "horizon_days": 75,
+      "scaling": {
+        "range_min": 10.0,
+        "range_max": 800.0,
+        "zero_point": -50.0
+      },
+      "open_lower_bound": true,
+      "open_upper_bound": true,
+      "base_rate": {
+        "percentiles": {
+          "1": 34.97,
+          "5": 67.62,
+          "10": 89.89,
+          "20": 122.56,
+          "40": 178.48,
+          "50": 207.84,
+          "60": 240.97,
+          "80": 335.26,
+          "90": 425.25,
+          "95": 515.21,
+          "99": 732.41
+        }
+      },
+      "news_articles": [
+        {
+          "title": "Independent observers caution risks remain despite progress on central bank net gold purchases",
+          "source": "Foreign Policy Brief",
+          "published_at": "2026-03-25T08:00:00Z",
+          "summary": "Pre-cutoff briefing (28h before forecast cutoff) covering central bank net gold purchases. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Latest tracking data shows modest upside pressure on central bank net gold purchases",
+          "source": "Associated Press",
+          "published_at": "2026-03-22T23:00:00Z",
+          "summary": "Pre-cutoff briefing (85h before forecast cutoff) covering central bank net gold purchases. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Recent indicators strengthen near-term case for central bank net gold purchases",
+          "source": "Reuters",
+          "published_at": "2026-03-18T21:00:00Z",
+          "summary": "Pre-cutoff briefing (183h before forecast cutoff) covering central bank net gold purchases. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Officials and analysts cite accelerating momentum around central bank net gold purchases",
+          "source": "Financial Times",
+          "published_at": "2026-03-16T20:00:00Z",
+          "summary": "Pre-cutoff briefing (232h before forecast cutoff) covering central bank net gold purchases. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "percentiles": {
+            "1": 105.78,
+            "5": 132.23,
+            "10": 148.12,
+            "20": 169.22,
+            "40": 201.0,
+            "50": 216.06,
+            "60": 232.03,
+            "80": 272.92,
+            "90": 307.31,
+            "95": 338.47,
+            "99": 404.42
+          },
+          "confidence": 0.633
+        },
+        {
+          "model_name": "model_gpt_like",
+          "percentiles": {
+            "1": 159.76,
+            "5": 191.68,
+            "10": 210.63,
+            "20": 235.58,
+            "40": 272.72,
+            "50": 290.17,
+            "60": 308.56,
+            "80": 355.19,
+            "90": 393.99,
+            "95": 428.81,
+            "99": 501.66
+          },
+          "confidence": 0.642
+        },
+        {
+          "model_name": "model_gemini_like",
+          "percentiles": {
+            "1": 107.49,
+            "5": 136.11,
+            "10": 153.43,
+            "20": 176.57,
+            "40": 211.69,
+            "50": 228.44,
+            "60": 246.27,
+            "80": 292.19,
+            "90": 331.12,
+            "95": 366.59,
+            "99": 442.27
+          },
+          "confidence": 0.628
+        }
+      ],
+      "true_latent_dist": {
+        "mean_u": 0.63,
+        "std_u": 0.14
+      },
+      "true_resolution": 363.29
+    },
+    {
+      "id": 9036,
+      "post_id": 50036,
+      "question_id": 40036,
+      "type": "numeric",
+      "domain": "science",
+      "split": "test",
+      "title": "What peak solar flux (sfu) will occur during the next 60-day monitoring window?",
+      "description": "Continuous numeric offline fixture for peak solar flux index (sfu).",
+      "resolution_criteria": "Resolves to the first official published value prior to resolution window close.",
+      "unit": "sfu",
+      "publish_time": "2026-03-17T12:00:00Z",
+      "cutoff_time": "2026-03-31T12:00:00Z",
+      "resolve_time": "2026-05-30T12:00:00Z",
+      "horizon_days": 60,
+      "scaling": {
+        "range_min": 120.0,
+        "range_max": 320.0,
+        "zero_point": 60.0
+      },
+      "open_lower_bound": false,
+      "open_upper_bound": false,
+      "base_rate": {
+        "percentiles": {
+          "1": 125.95,
+          "5": 138.17,
+          "10": 145.58,
+          "20": 155.49,
+          "40": 170.58,
+          "50": 177.78,
+          "60": 185.46,
+          "80": 205.28,
+          "90": 222.12,
+          "95": 237.48,
+          "99": 270.35
+        }
+      },
+      "news_articles": [
+        {
+          "title": "Recent indicators strengthen near-term case for peak solar flux index",
+          "source": "Nature News",
+          "published_at": "2026-03-29T20:00:00Z",
+          "summary": "Pre-cutoff briefing (40h before forecast cutoff) covering peak solar flux index. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Latest tracking data shows modest upside pressure on peak solar flux index",
+          "source": "NASA Mission Log",
+          "published_at": "2026-03-28T22:00:00Z",
+          "summary": "Pre-cutoff briefing (62h before forecast cutoff) covering peak solar flux index. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Independent observers caution risks remain despite progress on peak solar flux index",
+          "source": "Lancet Brief",
+          "published_at": "2026-03-27T23:00:00Z",
+          "summary": "Pre-cutoff briefing (85h before forecast cutoff) covering peak solar flux index. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Officials and analysts cite accelerating momentum around peak solar flux index",
+          "source": "ScienceDaily",
+          "published_at": "2026-03-23T08:00:00Z",
+          "summary": "Pre-cutoff briefing (196h before forecast cutoff) covering peak solar flux index. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "percentiles": {
+            "1": 185.48,
+            "5": 196.0,
+            "10": 201.97,
+            "20": 209.55,
+            "40": 220.32,
+            "50": 225.19,
+            "60": 230.21,
+            "80": 242.47,
+            "90": 252.2,
+            "95": 260.64,
+            "99": 277.46
+          },
+          "confidence": 0.639
+        },
+        {
+          "model_name": "model_gpt_like",
+          "percentiles": {
+            "1": 182.11,
+            "5": 191.33,
+            "10": 196.52,
+            "20": 203.08,
+            "40": 212.36,
+            "50": 216.53,
+            "60": 220.83,
+            "80": 231.25,
+            "90": 239.48,
+            "95": 246.58,
+            "99": 260.66
+          },
+          "confidence": 0.647
+        },
+        {
+          "model_name": "model_gemini_like",
+          "percentiles": {
+            "1": 175.84,
+            "5": 186.2,
+            "10": 192.11,
+            "20": 199.63,
+            "40": 210.35,
+            "50": 215.22,
+            "60": 220.25,
+            "80": 232.56,
+            "90": 242.38,
+            "95": 250.91,
+            "99": 268.0
+          },
+          "confidence": 0.634
+        }
+      ],
+      "true_latent_dist": {
+        "mean_u": 0.57,
+        "std_u": 0.13
+      },
+      "true_resolution": 192.44
+    },
+    {
+      "id": 9037,
+      "post_id": 50037,
+      "question_id": 40037,
+      "type": "discrete",
+      "domain": "macro",
+      "split": "train",
+      "title": "How many 25bp rate cuts will the ECB enact during the next 6 scheduled meetings?",
+      "description": "Discrete integer numeric offline fixture for ECB 25bp rate cut count.",
+      "resolution_criteria": "Resolves to the exact integer count verified by primary source records.",
+      "publish_time": "2026-03-22T12:00:00Z",
+      "cutoff_time": "2026-04-05T12:00:00Z",
+      "resolve_time": "2026-08-23T12:00:00Z",
+      "horizon_days": 140,
+      "scaling": {
+        "range_min": 0.0,
+        "range_max": 6.0,
+        "zero_point": null
+      },
+      "inbound_outcome_count": 6,
+      "open_lower_bound": false,
+      "open_upper_bound": false,
+      "base_rate": {
+        "percentiles": {
+          "1": 0.0,
+          "5": 1.0,
+          "10": 1.0,
+          "20": 2.0,
+          "40": 2.0,
+          "50": 3.0,
+          "60": 3.0,
+          "80": 4.0,
+          "90": 4.0,
+          "95": 5.0,
+          "99": 6.0
+        }
+      },
+      "news_articles": [
+        {
+          "title": "Baseline tracking lags prior expectations for ECB 25bp rate cut count",
+          "source": "FRED Data Notes",
+          "published_at": "2026-04-05T01:00:00Z",
+          "summary": "Pre-cutoff briefing (11h before forecast cutoff) covering ECB 25bp rate cut count. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Contrarian analysts argue tail upside remains possible for ECB 25bp rate cut count",
+          "source": "BIS Quarterly",
+          "published_at": "2026-04-04T11:00:00Z",
+          "summary": "Pre-cutoff briefing (25h before forecast cutoff) covering ECB 25bp rate cut count. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Key stakeholders flag unresolved bottlenecks surrounding ECB 25bp rate cut count",
+          "source": "Wall Street Digest",
+          "published_at": "2026-04-01T04:00:00Z",
+          "summary": "Pre-cutoff briefing (104h before forecast cutoff) covering ECB 25bp rate cut count. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "New headwinds reduce likelihood of near-term shift in ECB 25bp rate cut count",
+          "source": "Bloomberg Brief",
+          "published_at": "2026-03-31T01:00:00Z",
+          "summary": "Pre-cutoff briefing (131h before forecast cutoff) covering ECB 25bp rate cut count. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "percentiles": {
+            "1": 0.0,
+            "5": 0.0,
+            "10": 0.0,
+            "20": 0.0,
+            "40": 1.0,
+            "50": 1.0,
+            "60": 1.0,
+            "80": 1.0,
+            "90": 2.0,
+            "95": 2.0,
+            "99": 2.0
+          },
+          "confidence": 0.604
+        },
+        {
+          "model_name": "model_gpt_like",
+          "percentiles": {
+            "1": 0.0,
+            "5": 0.0,
+            "10": 0.0,
+            "20": 0.0,
+            "40": 1.0,
+            "50": 1.0,
+            "60": 1.0,
+            "80": 1.0,
+            "90": 1.0,
+            "95": 1.0,
+            "99": 2.0
+          },
+          "confidence": 0.613
+        },
+        {
+          "model_name": "model_gemini_like",
+          "percentiles": {
+            "1": 0.0,
+            "5": 1.0,
+            "10": 1.0,
+            "20": 1.0,
+            "40": 2.0,
+            "50": 2.0,
+            "60": 2.0,
+            "80": 2.0,
+            "90": 3.0,
+            "95": 3.0,
+            "99": 3.0
+          },
+          "confidence": 0.598
+        }
+      ],
+      "true_latent_dist": {
+        "mean_u": 0.35,
+        "std_u": 0.15
+      },
+      "true_resolution": 3.0
+    },
+    {
+      "id": 9038,
+      "post_id": 50038,
+      "question_id": 40038,
+      "type": "discrete",
+      "domain": "geopolitics",
+      "split": "test",
+      "title": "How many UN Security Council resolutions on the region will pass this quarter?",
+      "description": "Discrete integer numeric offline fixture for UNSC regional resolution count.",
+      "resolution_criteria": "Resolves to the exact integer count verified by primary source records.",
+      "publish_time": "2026-03-27T12:00:00Z",
+      "cutoff_time": "2026-04-10T12:00:00Z",
+      "resolve_time": "2026-06-19T12:00:00Z",
+      "horizon_days": 70,
+      "scaling": {
+        "range_min": 0.0,
+        "range_max": 10.0,
+        "zero_point": null
+      },
+      "inbound_outcome_count": 10,
+      "open_lower_bound": false,
+      "open_upper_bound": true,
+      "base_rate": {
+        "percentiles": {
+          "1": 0.0,
+          "5": 0.0,
+          "10": 1.0,
+          "20": 2.0,
+          "40": 3.0,
+          "50": 3.0,
+          "60": 4.0,
+          "80": 5.0,
+          "90": 6.0,
+          "95": 6.0,
+          "99": 8.0
+        }
+      },
+      "news_articles": [
+        {
+          "title": "Independent observers caution risks remain despite progress on UNSC regional resolution count",
+          "source": "Foreign Policy Brief",
+          "published_at": "2026-04-08T09:00:00Z",
+          "summary": "Pre-cutoff briefing (51h before forecast cutoff) covering UNSC regional resolution count. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Officials and analysts cite accelerating momentum around UNSC regional resolution count",
+          "source": "Financial Times",
+          "published_at": "2026-04-07T01:00:00Z",
+          "summary": "Pre-cutoff briefing (83h before forecast cutoff) covering UNSC regional resolution count. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Latest tracking data shows modest upside pressure on UNSC regional resolution count",
+          "source": "Associated Press",
+          "published_at": "2026-04-05T01:00:00Z",
+          "summary": "Pre-cutoff briefing (131h before forecast cutoff) covering UNSC regional resolution count. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Recent indicators strengthen near-term case for UNSC regional resolution count",
+          "source": "Reuters",
+          "published_at": "2026-04-03T20:00:00Z",
+          "summary": "Pre-cutoff briefing (160h before forecast cutoff) covering UNSC regional resolution count. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "percentiles": {
+            "1": 3.0,
+            "5": 3.0,
+            "10": 4.0,
+            "20": 4.0,
+            "40": 5.0,
+            "50": 5.0,
+            "60": 5.0,
+            "80": 6.0,
+            "90": 6.0,
+            "95": 7.0,
+            "99": 7.0
+          },
+          "confidence": 0.598
+        },
+        {
+          "model_name": "model_gpt_like",
+          "percentiles": {
+            "1": 3.0,
+            "5": 3.0,
+            "10": 4.0,
+            "20": 4.0,
+            "40": 4.0,
+            "50": 5.0,
+            "60": 5.0,
+            "80": 5.0,
+            "90": 6.0,
+            "95": 6.0,
+            "99": 7.0
+          },
+          "confidence": 0.607
+        },
+        {
+          "model_name": "model_gemini_like",
+          "percentiles": {
+            "1": 3.0,
+            "5": 4.0,
+            "10": 4.0,
+            "20": 4.0,
+            "40": 5.0,
+            "50": 5.0,
+            "60": 6.0,
+            "80": 6.0,
+            "90": 7.0,
+            "95": 7.0,
+            "99": 8.0
+          },
+          "confidence": 0.591
+        }
+      ],
+      "true_latent_dist": {
+        "mean_u": 0.44,
+        "std_u": 0.16
+      },
+      "true_resolution": 1.0
+    },
+    {
+      "id": 9039,
+      "post_id": 50039,
+      "question_id": 40039,
+      "type": "discrete",
+      "domain": "ai",
+      "split": "train",
+      "title": "How many frontier labs will release an open-weight model >100B params before deadline?",
+      "description": "Discrete integer numeric offline fixture for open-weight >100B lab releases.",
+      "resolution_criteria": "Resolves to the exact integer count verified by primary source records.",
+      "publish_time": "2026-04-01T12:00:00Z",
+      "cutoff_time": "2026-04-15T12:00:00Z",
+      "resolve_time": "2026-07-19T12:00:00Z",
+      "horizon_days": 95,
+      "scaling": {
+        "range_min": 0.0,
+        "range_max": 12.0,
+        "zero_point": null
+      },
+      "inbound_outcome_count": 12,
+      "open_lower_bound": false,
+      "open_upper_bound": true,
+      "base_rate": {
+        "percentiles": {
+          "1": 0.0,
+          "5": 1.0,
+          "10": 2.0,
+          "20": 3.0,
+          "40": 4.0,
+          "50": 5.0,
+          "60": 6.0,
+          "80": 7.0,
+          "90": 8.0,
+          "95": 9.0,
+          "99": 10.0
+        }
+      },
+      "news_articles": [
+        {
+          "title": "Independent observers caution risks remain despite progress on open-weight >100B lab releases",
+          "source": "IEEE Spectrum",
+          "published_at": "2026-04-14T15:00:00Z",
+          "summary": "Pre-cutoff briefing (21h before forecast cutoff) covering open-weight >100B lab releases. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Latest tracking data shows modest upside pressure on open-weight >100B lab releases",
+          "source": "The Information Wire",
+          "published_at": "2026-04-10T13:00:00Z",
+          "summary": "Pre-cutoff briefing (119h before forecast cutoff) covering open-weight >100B lab releases. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Recent indicators strengthen near-term case for open-weight >100B lab releases",
+          "source": "MIT Tech Review",
+          "published_at": "2026-04-06T19:00:00Z",
+          "summary": "Pre-cutoff briefing (209h before forecast cutoff) covering open-weight >100B lab releases. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Officials and analysts cite accelerating momentum around open-weight >100B lab releases",
+          "source": "ArXiv Digest",
+          "published_at": "2026-04-05T20:00:00Z",
+          "summary": "Pre-cutoff briefing (232h before forecast cutoff) covering open-weight >100B lab releases. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "percentiles": {
+            "1": 5.0,
+            "5": 6.0,
+            "10": 6.0,
+            "20": 7.0,
+            "40": 8.0,
+            "50": 8.0,
+            "60": 8.0,
+            "80": 9.0,
+            "90": 9.0,
+            "95": 10.0,
+            "99": 10.0
+          },
+          "confidence": 0.61
+        },
+        {
+          "model_name": "model_gpt_like",
+          "percentiles": {
+            "1": 5.0,
+            "5": 5.0,
+            "10": 6.0,
+            "20": 6.0,
+            "40": 7.0,
+            "50": 7.0,
+            "60": 7.0,
+            "80": 8.0,
+            "90": 8.0,
+            "95": 8.0,
+            "99": 9.0
+          },
+          "confidence": 0.619
+        },
+        {
+          "model_name": "model_gemini_like",
+          "percentiles": {
+            "1": 5.0,
+            "5": 6.0,
+            "10": 6.0,
+            "20": 7.0,
+            "40": 7.0,
+            "50": 8.0,
+            "60": 8.0,
+            "80": 9.0,
+            "90": 9.0,
+            "95": 10.0,
+            "99": 10.0
+          },
+          "confidence": 0.605
+        }
+      ],
+      "true_latent_dist": {
+        "mean_u": 0.56,
+        "std_u": 0.14
+      },
+      "true_resolution": 6.0
+    },
+    {
+      "id": 9040,
+      "post_id": 50040,
+      "question_id": 40040,
+      "type": "discrete",
+      "domain": "science",
+      "split": "test",
+      "title": "How many successful crewed orbital launches will occur in the tracking half-year?",
+      "description": "Discrete integer numeric offline fixture for crewed orbital launches.",
+      "resolution_criteria": "Resolves to the exact integer count verified by primary source records.",
+      "publish_time": "2026-04-06T12:00:00Z",
+      "cutoff_time": "2026-04-20T12:00:00Z",
+      "resolve_time": "2026-08-13T12:00:00Z",
+      "horizon_days": 115,
+      "scaling": {
+        "range_min": 2.0,
+        "range_max": 14.0,
+        "zero_point": null
+      },
+      "inbound_outcome_count": 12,
+      "open_lower_bound": true,
+      "open_upper_bound": true,
+      "base_rate": {
+        "percentiles": {
+          "1": 3.0,
+          "5": 4.0,
+          "10": 5.0,
+          "20": 6.0,
+          "40": 7.0,
+          "50": 8.0,
+          "60": 8.0,
+          "80": 10.0,
+          "90": 11.0,
+          "95": 11.0,
+          "99": 13.0
+        }
+      },
+      "news_articles": [
+        {
+          "title": "Key stakeholders flag unresolved bottlenecks surrounding crewed orbital launches",
+          "source": "NASA Mission Log",
+          "published_at": "2026-04-18T14:00:00Z",
+          "summary": "Pre-cutoff briefing (46h before forecast cutoff) covering crewed orbital launches. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "New headwinds reduce likelihood of near-term shift in crewed orbital launches",
+          "source": "Nature News",
+          "published_at": "2026-04-15T14:00:00Z",
+          "summary": "Pre-cutoff briefing (118h before forecast cutoff) covering crewed orbital launches. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Contrarian analysts argue tail upside remains possible for crewed orbital launches",
+          "source": "Lancet Brief",
+          "published_at": "2026-04-15T08:00:00Z",
+          "summary": "Pre-cutoff briefing (124h before forecast cutoff) covering crewed orbital launches. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Baseline tracking lags prior expectations for crewed orbital launches",
+          "source": "ScienceDaily",
+          "published_at": "2026-04-12T08:00:00Z",
+          "summary": "Pre-cutoff briefing (196h before forecast cutoff) covering crewed orbital launches. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "percentiles": {
+            "1": 5.0,
+            "5": 5.0,
+            "10": 6.0,
+            "20": 6.0,
+            "40": 7.0,
+            "50": 7.0,
+            "60": 7.0,
+            "80": 8.0,
+            "90": 8.0,
+            "95": 9.0,
+            "99": 9.0
+          },
+          "confidence": 0.617
+        },
+        {
+          "model_name": "model_gpt_like",
+          "percentiles": {
+            "1": 6.0,
+            "5": 7.0,
+            "10": 7.0,
+            "20": 7.0,
+            "40": 8.0,
+            "50": 8.0,
+            "60": 8.0,
+            "80": 9.0,
+            "90": 9.0,
+            "95": 10.0,
+            "99": 10.0
+          },
+          "confidence": 0.625
+        },
+        {
+          "model_name": "model_gemini_like",
+          "percentiles": {
+            "1": 6.0,
+            "5": 6.0,
+            "10": 7.0,
+            "20": 7.0,
+            "40": 8.0,
+            "50": 8.0,
+            "60": 8.0,
+            "80": 9.0,
+            "90": 9.0,
+            "95": 10.0,
+            "99": 11.0
+          },
+          "confidence": 0.612
+        }
+      ],
+      "true_latent_dist": {
+        "mean_u": 0.41,
+        "std_u": 0.13
+      },
+      "true_resolution": 6.0
+    },
+    {
+      "id": 9041,
+      "post_id": 50041,
+      "question_id": 40041,
+      "type": "discrete",
+      "domain": "tech",
+      "split": "train",
+      "title": "How many top-20 npm packages will report a critical supply-chain advisory in 30 days?",
+      "description": "Discrete integer numeric offline fixture for critical npm supply-chain advisories.",
+      "resolution_criteria": "Resolves to the exact integer count verified by primary source records.",
+      "publish_time": "2026-04-18T12:00:00Z",
+      "cutoff_time": "2026-04-25T12:00:00Z",
+      "resolve_time": "2026-05-25T12:00:00Z",
+      "horizon_days": 30,
+      "scaling": {
+        "range_min": 0.0,
+        "range_max": 8.0,
+        "zero_point": null
+      },
+      "inbound_outcome_count": 8,
+      "open_lower_bound": false,
+      "open_upper_bound": true,
+      "base_rate": {
+        "percentiles": {
+          "1": 0.0,
+          "5": 0.0,
+          "10": 0.0,
+          "20": 1.0,
+          "40": 2.0,
+          "50": 2.0,
+          "60": 2.0,
+          "80": 3.0,
+          "90": 4.0,
+          "95": 4.0,
+          "99": 5.0
+        }
+      },
+      "news_articles": [
+        {
+          "title": "Independent observers caution risks remain despite progress on critical npm supply-chain advisories",
+          "source": "Nikkei Tech",
+          "published_at": "2026-04-25T05:00:00Z",
+          "summary": "Pre-cutoff briefing (7h before forecast cutoff) covering critical npm supply-chain advisories. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Officials and analysts cite accelerating momentum around critical npm supply-chain advisories",
+          "source": "Semiconductor Daily",
+          "published_at": "2026-04-22T14:00:00Z",
+          "summary": "Pre-cutoff briefing (70h before forecast cutoff) covering critical npm supply-chain advisories. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Recent indicators strengthen near-term case for critical npm supply-chain advisories",
+          "source": "TechCrunch Wire",
+          "published_at": "2026-04-22T01:00:00Z",
+          "summary": "Pre-cutoff briefing (83h before forecast cutoff) covering critical npm supply-chain advisories. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Latest tracking data shows modest upside pressure on critical npm supply-chain advisories",
+          "source": "Hacker News Digest",
+          "published_at": "2026-04-15T16:00:00Z",
+          "summary": "Pre-cutoff briefing (236h before forecast cutoff) covering critical npm supply-chain advisories. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "percentiles": {
+            "1": 0.0,
+            "5": 1.0,
+            "10": 1.0,
+            "20": 1.0,
+            "40": 2.0,
+            "50": 2.0,
+            "60": 2.0,
+            "80": 3.0,
+            "90": 3.0,
+            "95": 3.0,
+            "99": 4.0
+          },
+          "confidence": 0.61
+        },
+        {
+          "model_name": "model_gpt_like",
+          "percentiles": {
+            "1": 1.0,
+            "5": 1.0,
+            "10": 1.0,
+            "20": 2.0,
+            "40": 2.0,
+            "50": 2.0,
+            "60": 2.0,
+            "80": 3.0,
+            "90": 3.0,
+            "95": 3.0,
+            "99": 4.0
+          },
+          "confidence": 0.619
+        },
+        {
+          "model_name": "model_gemini_like",
+          "percentiles": {
+            "1": 1.0,
+            "5": 2.0,
+            "10": 2.0,
+            "20": 2.0,
+            "40": 3.0,
+            "50": 3.0,
+            "60": 3.0,
+            "80": 3.0,
+            "90": 4.0,
+            "95": 4.0,
+            "99": 5.0
+          },
+          "confidence": 0.605
+        }
+      ],
+      "true_latent_dist": {
+        "mean_u": 0.34,
+        "std_u": 0.14
+      },
+      "true_resolution": 1.0
+    },
+    {
+      "id": 9042,
+      "post_id": 50042,
+      "question_id": 40042,
+      "type": "discrete",
+      "domain": "climate",
+      "split": "test",
+      "title": "How many named storms will form in the Eastern Pacific during the 45-day window?",
+      "description": "Discrete integer numeric offline fixture for Eastern Pacific named storms.",
+      "resolution_criteria": "Resolves to the exact integer count verified by primary source records.",
+      "publish_time": "2026-04-19T12:00:00Z",
+      "cutoff_time": "2026-04-30T12:00:00Z",
+      "resolve_time": "2026-06-14T12:00:00Z",
+      "horizon_days": 45,
+      "scaling": {
+        "range_min": 0.0,
+        "range_max": 15.0,
+        "zero_point": null
+      },
+      "inbound_outcome_count": 15,
+      "open_lower_bound": false,
+      "open_upper_bound": true,
+      "base_rate": {
+        "percentiles": {
+          "1": 0.0,
+          "5": 1.0,
+          "10": 2.0,
+          "20": 4.0,
+          "40": 5.0,
+          "50": 6.0,
+          "60": 7.0,
+          "80": 8.0,
+          "90": 10.0,
+          "95": 11.0,
+          "99": 13.0
+        }
+      },
+      "news_articles": [
+        {
+          "title": "Officials and analysts cite accelerating momentum around Eastern Pacific named storms",
+          "source": "NOAA Status Note",
+          "published_at": "2026-04-26T22:00:00Z",
+          "summary": "Pre-cutoff briefing (86h before forecast cutoff) covering Eastern Pacific named storms. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Independent observers caution risks remain despite progress on Eastern Pacific named storms",
+          "source": "IEA Energy Wire",
+          "published_at": "2026-04-24T13:00:00Z",
+          "summary": "Pre-cutoff briefing (143h before forecast cutoff) covering Eastern Pacific named storms. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Latest tracking data shows modest upside pressure on Eastern Pacific named storms",
+          "source": "Carbon Brief",
+          "published_at": "2026-04-24T03:00:00Z",
+          "summary": "Pre-cutoff briefing (153h before forecast cutoff) covering Eastern Pacific named storms. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Recent indicators strengthen near-term case for Eastern Pacific named storms",
+          "source": "Nature Climate Brief",
+          "published_at": "2026-04-22T22:00:00Z",
+          "summary": "Pre-cutoff briefing (182h before forecast cutoff) covering Eastern Pacific named storms. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "percentiles": {
+            "1": 4.0,
+            "5": 5.0,
+            "10": 5.0,
+            "20": 6.0,
+            "40": 7.0,
+            "50": 7.0,
+            "60": 8.0,
+            "80": 8.0,
+            "90": 9.0,
+            "95": 9.0,
+            "99": 10.0
+          },
+          "confidence": 0.61
+        },
+        {
+          "model_name": "model_gpt_like",
+          "percentiles": {
+            "1": 5.0,
+            "5": 6.0,
+            "10": 6.0,
+            "20": 7.0,
+            "40": 7.0,
+            "50": 8.0,
+            "60": 8.0,
+            "80": 9.0,
+            "90": 9.0,
+            "95": 10.0,
+            "99": 11.0
+          },
+          "confidence": 0.619
+        },
+        {
+          "model_name": "model_gemini_like",
+          "percentiles": {
+            "1": 4.0,
+            "5": 5.0,
+            "10": 6.0,
+            "20": 7.0,
+            "40": 7.0,
+            "50": 8.0,
+            "60": 8.0,
+            "80": 9.0,
+            "90": 10.0,
+            "95": 10.0,
+            "99": 11.0
+          },
+          "confidence": 0.605
+        }
+      ],
+      "true_latent_dist": {
+        "mean_u": 0.5,
+        "std_u": 0.14
+      },
+      "true_resolution": 9.0
+    },
+    {
+      "id": 9043,
+      "post_id": 50043,
+      "question_id": 40043,
+      "type": "multiple_choice",
+      "domain": "macro",
+      "split": "train",
+      "title": "Which central bank will deliver the first cumulative 50bp cut cycle?",
+      "description": "Multiple-choice offline fixture for first central bank 50bp cut.",
+      "resolution_criteria": "Resolves to the single mutually exclusive option confirmed at resolve_time.",
+      "publish_time": "2026-04-21T12:00:00Z",
+      "cutoff_time": "2026-05-05T12:00:00Z",
+      "resolve_time": "2026-07-09T12:00:00Z",
+      "horizon_days": 65,
+      "options": [
+        "Federal Reserve",
+        "ECB",
+        "Bank of England",
+        "Bank of Canada"
+      ],
+      "base_rate": {
+        "probabilities": {
+          "Federal Reserve": 0.28,
+          "ECB": 0.3,
+          "Bank of England": 0.18,
+          "Bank of Canada": 0.24
+        }
+      },
+      "news_articles": [
+        {
+          "title": "Analysts remain divided on outlook for first central bank 50bp cut",
+          "source": "Bloomberg Brief",
+          "published_at": "2026-05-01T17:00:00Z",
+          "summary": "Pre-cutoff briefing (91h before forecast cutoff) covering first central bank 50bp cut. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Updated briefing summarizes key upside and downside catalysts for first central bank 50bp cut",
+          "source": "BIS Quarterly",
+          "published_at": "2026-04-29T08:00:00Z",
+          "summary": "Pre-cutoff briefing (148h before forecast cutoff) covering first central bank 50bp cut. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "New data offers conflicting signals ahead of milestone for first central bank 50bp cut",
+          "source": "FRED Data Notes",
+          "published_at": "2026-04-28T09:00:00Z",
+          "summary": "Pre-cutoff briefing (171h before forecast cutoff) covering first central bank 50bp cut. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Outside-view historical comparison highlights high variance for first central bank 50bp cut",
+          "source": "Wall Street Digest",
+          "published_at": "2026-04-26T23:00:00Z",
+          "summary": "Pre-cutoff briefing (205h before forecast cutoff) covering first central bank 50bp cut. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probabilities": {
+            "Federal Reserve": 0.0544,
+            "ECB": 0.2234,
+            "Bank of England": 0.0938,
+            "Bank of Canada": 0.6284
+          },
+          "confidence": 0.628
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probabilities": {
+            "Federal Reserve": 0.0073,
+            "ECB": 0.0759,
+            "Bank of England": 0.0237,
+            "Bank of Canada": 0.8931
+          },
+          "confidence": 0.893
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probabilities": {
+            "Federal Reserve": 0.0302,
+            "ECB": 0.1656,
+            "Bank of England": 0.0634,
+            "Bank of Canada": 0.7408
+          },
+          "confidence": 0.741
+        }
+      ],
+      "true_latent_probs": {
+        "Federal Reserve": 0.16,
+        "ECB": 0.42,
+        "Bank of England": 0.12,
+        "Bank of Canada": 0.3
+      },
+      "true_resolution": "ECB"
+    },
+    {
+      "id": 9044,
+      "post_id": 50044,
+      "question_id": 40044,
+      "type": "multiple_choice",
+      "domain": "ai",
+      "split": "test",
+      "title": "Which model family will top the coding agent leaderboard at close?",
+      "description": "Multiple-choice offline fixture for coding agent leaderboard winner.",
+      "resolution_criteria": "Resolves to the single mutually exclusive option confirmed at resolve_time.",
+      "publish_time": "2026-04-30T12:00:00Z",
+      "cutoff_time": "2026-05-10T12:00:00Z",
+      "resolve_time": "2026-06-19T12:00:00Z",
+      "horizon_days": 40,
+      "options": [
+        "Frontier-A",
+        "Frontier-B",
+        "Frontier-C",
+        "OpenWeight-D"
+      ],
+      "base_rate": {
+        "probabilities": {
+          "Frontier-A": 0.35,
+          "Frontier-B": 0.3,
+          "Frontier-C": 0.22,
+          "OpenWeight-D": 0.13
+        }
+      },
+      "news_articles": [
+        {
+          "title": "Outside-view historical comparison highlights high variance for coding agent leaderboard winner",
+          "source": "The Information Wire",
+          "published_at": "2026-05-10T04:00:00Z",
+          "summary": "Pre-cutoff briefing (8h before forecast cutoff) covering coding agent leaderboard winner. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "New data offers conflicting signals ahead of milestone for coding agent leaderboard winner",
+          "source": "ArXiv Digest",
+          "published_at": "2026-05-09T23:00:00Z",
+          "summary": "Pre-cutoff briefing (13h before forecast cutoff) covering coding agent leaderboard winner. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Analysts remain divided on outlook for coding agent leaderboard winner",
+          "source": "MIT Tech Review",
+          "published_at": "2026-05-09T16:00:00Z",
+          "summary": "Pre-cutoff briefing (20h before forecast cutoff) covering coding agent leaderboard winner. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Updated briefing summarizes key upside and downside catalysts for coding agent leaderboard winner",
+          "source": "IEEE Spectrum",
+          "published_at": "2026-05-01T10:00:00Z",
+          "summary": "Pre-cutoff briefing (218h before forecast cutoff) covering coding agent leaderboard winner. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probabilities": {
+            "Frontier-A": 0.313,
+            "Frontier-B": 0.3525,
+            "Frontier-C": 0.2965,
+            "OpenWeight-D": 0.038
+          },
+          "confidence": 0.352
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probabilities": {
+            "Frontier-A": 0.5363,
+            "Frontier-B": 0.2281,
+            "Frontier-C": 0.1303,
+            "OpenWeight-D": 0.1053
+          },
+          "confidence": 0.536
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probabilities": {
+            "Frontier-A": 0.4126,
+            "Frontier-B": 0.314,
+            "Frontier-C": 0.2292,
+            "OpenWeight-D": 0.0442
+          },
+          "confidence": 0.413
+        }
+      ],
+      "true_latent_probs": {
+        "Frontier-A": 0.46,
+        "Frontier-B": 0.26,
+        "Frontier-C": 0.14,
+        "OpenWeight-D": 0.14
+      },
+      "true_resolution": "OpenWeight-D"
+    },
+    {
+      "id": 9045,
+      "post_id": 50045,
+      "question_id": 40045,
+      "type": "multiple_choice",
+      "domain": "geopolitics",
+      "split": "train",
+      "title": "What outcome will the bilateral trade negotiation reach by deadline?",
+      "description": "Multiple-choice offline fixture for bilateral trade negotiation outcome.",
+      "resolution_criteria": "Resolves to the single mutually exclusive option confirmed at resolve_time.",
+      "publish_time": "2026-05-01T12:00:00Z",
+      "cutoff_time": "2026-05-15T12:00:00Z",
+      "resolve_time": "2026-08-18T12:00:00Z",
+      "horizon_days": 95,
+      "options": [
+        "Full Agreement",
+        "Partial Interim Deal",
+        "Extended Talks",
+        "Breakdown/Tariffs"
+      ],
+      "base_rate": {
+        "probabilities": {
+          "Full Agreement": 0.12,
+          "Partial Interim Deal": 0.33,
+          "Extended Talks": 0.37,
+          "Breakdown/Tariffs": 0.18
+        }
+      },
+      "news_articles": [
+        {
+          "title": "New data offers conflicting signals ahead of milestone for bilateral trade negotiation outcome",
+          "source": "Financial Times",
+          "published_at": "2026-05-13T01:00:00Z",
+          "summary": "Pre-cutoff briefing (59h before forecast cutoff) covering bilateral trade negotiation outcome. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Updated briefing summarizes key upside and downside catalysts for bilateral trade negotiation outcome",
+          "source": "Foreign Policy Brief",
+          "published_at": "2026-05-09T22:00:00Z",
+          "summary": "Pre-cutoff briefing (134h before forecast cutoff) covering bilateral trade negotiation outcome. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Outside-view historical comparison highlights high variance for bilateral trade negotiation outcome",
+          "source": "Associated Press",
+          "published_at": "2026-05-09T20:00:00Z",
+          "summary": "Pre-cutoff briefing (136h before forecast cutoff) covering bilateral trade negotiation outcome. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Analysts remain divided on outlook for bilateral trade negotiation outcome",
+          "source": "Reuters",
+          "published_at": "2026-05-06T10:00:00Z",
+          "summary": "Pre-cutoff briefing (218h before forecast cutoff) covering bilateral trade negotiation outcome. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probabilities": {
+            "Full Agreement": 0.0411,
+            "Partial Interim Deal": 0.2545,
+            "Extended Talks": 0.64,
+            "Breakdown/Tariffs": 0.0644
+          },
+          "confidence": 0.64
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probabilities": {
+            "Full Agreement": 0.0202,
+            "Partial Interim Deal": 0.1619,
+            "Extended Talks": 0.7254,
+            "Breakdown/Tariffs": 0.0925
+          },
+          "confidence": 0.725
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probabilities": {
+            "Full Agreement": 0.0546,
+            "Partial Interim Deal": 0.1394,
+            "Extended Talks": 0.3925,
+            "Breakdown/Tariffs": 0.4135
+          },
+          "confidence": 0.413
+        }
+      ],
+      "true_latent_probs": {
+        "Full Agreement": 0.06,
+        "Partial Interim Deal": 0.24,
+        "Extended Talks": 0.48,
+        "Breakdown/Tariffs": 0.22
+      },
+      "true_resolution": "Extended Talks"
+    },
+    {
+      "id": 9046,
+      "post_id": 50046,
+      "question_id": 40046,
+      "type": "multiple_choice",
+      "domain": "tech",
+      "split": "test",
+      "title": "Which packaging standard will see the highest share of new AI agent releases?",
+      "description": "Multiple-choice offline fixture for AI agent packaging standard.",
+      "resolution_criteria": "Resolves to the single mutually exclusive option confirmed at resolve_time.",
+      "publish_time": "2026-05-06T12:00:00Z",
+      "cutoff_time": "2026-05-20T12:00:00Z",
+      "resolve_time": "2026-09-17T12:00:00Z",
+      "horizon_days": 120,
+      "options": [
+        "MCP Registry",
+        "npm CLI Bundles",
+        "PyPI Wheels",
+        "Docker Images",
+        "Other"
+      ],
+      "base_rate": {
+        "probabilities": {
+          "MCP Registry": 0.28,
+          "npm CLI Bundles": 0.2,
+          "PyPI Wheels": 0.26,
+          "Docker Images": 0.18,
+          "Other": 0.08
+        }
+      },
+      "news_articles": [
+        {
+          "title": "Analysts remain divided on outlook for AI agent packaging standard",
+          "source": "TechCrunch Wire",
+          "published_at": "2026-05-18T02:00:00Z",
+          "summary": "Pre-cutoff briefing (58h before forecast cutoff) covering AI agent packaging standard. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "New data offers conflicting signals ahead of milestone for AI agent packaging standard",
+          "source": "Semiconductor Daily",
+          "published_at": "2026-05-12T16:00:00Z",
+          "summary": "Pre-cutoff briefing (188h before forecast cutoff) covering AI agent packaging standard. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Updated briefing summarizes key upside and downside catalysts for AI agent packaging standard",
+          "source": "Nikkei Tech",
+          "published_at": "2026-05-10T20:00:00Z",
+          "summary": "Pre-cutoff briefing (232h before forecast cutoff) covering AI agent packaging standard. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Outside-view historical comparison highlights high variance for AI agent packaging standard",
+          "source": "Hacker News Digest",
+          "published_at": "2026-05-10T16:00:00Z",
+          "summary": "Pre-cutoff briefing (236h before forecast cutoff) covering AI agent packaging standard. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probabilities": {
+            "MCP Registry": 0.3563,
+            "npm CLI Bundles": 0.2869,
+            "PyPI Wheels": 0.0825,
+            "Docker Images": 0.1574,
+            "Other": 0.1169
+          },
+          "confidence": 0.356
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probabilities": {
+            "MCP Registry": 0.4338,
+            "npm CLI Bundles": 0.0965,
+            "PyPI Wheels": 0.1085,
+            "Docker Images": 0.18,
+            "Other": 0.1812
+          },
+          "confidence": 0.434
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probabilities": {
+            "MCP Registry": 0.2614,
+            "npm CLI Bundles": 0.2102,
+            "PyPI Wheels": 0.2025,
+            "Docker Images": 0.2081,
+            "Other": 0.1178
+          },
+          "confidence": 0.35
+        }
+      ],
+      "true_latent_probs": {
+        "MCP Registry": 0.4,
+        "npm CLI Bundles": 0.14,
+        "PyPI Wheels": 0.22,
+        "Docker Images": 0.17,
+        "Other": 0.07
+      },
+      "true_resolution": "MCP Registry"
+    },
+    {
+      "id": 9047,
+      "post_id": 50047,
+      "question_id": 40047,
+      "type": "multiple_choice",
+      "domain": "climate",
+      "split": "train",
+      "title": "Which energy source will add the most net GW globally in the target quarter?",
+      "description": "Multiple-choice offline fixture for top global net GW energy addition.",
+      "resolution_criteria": "Resolves to the single mutually exclusive option confirmed at resolve_time.",
+      "publish_time": "2026-05-11T12:00:00Z",
+      "cutoff_time": "2026-05-25T12:00:00Z",
+      "resolve_time": "2026-09-02T12:00:00Z",
+      "horizon_days": 100,
+      "options": [
+        "Utility Solar",
+        "Distributed Solar",
+        "Onshore Wind",
+        "Natural Gas"
+      ],
+      "base_rate": {
+        "probabilities": {
+          "Utility Solar": 0.45,
+          "Distributed Solar": 0.25,
+          "Onshore Wind": 0.18,
+          "Natural Gas": 0.12
+        }
+      },
+      "news_articles": [
+        {
+          "title": "New data offers conflicting signals ahead of milestone for top global net GW energy addition",
+          "source": "NOAA Status Note",
+          "published_at": "2026-05-24T22:00:00Z",
+          "summary": "Pre-cutoff briefing (14h before forecast cutoff) covering top global net GW energy addition. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Updated briefing summarizes key upside and downside catalysts for top global net GW energy addition",
+          "source": "IEA Energy Wire",
+          "published_at": "2026-05-22T00:00:00Z",
+          "summary": "Pre-cutoff briefing (84h before forecast cutoff) covering top global net GW energy addition. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Analysts remain divided on outlook for top global net GW energy addition",
+          "source": "Nature Climate Brief",
+          "published_at": "2026-05-19T20:00:00Z",
+          "summary": "Pre-cutoff briefing (136h before forecast cutoff) covering top global net GW energy addition. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Outside-view historical comparison highlights high variance for top global net GW energy addition",
+          "source": "Carbon Brief",
+          "published_at": "2026-05-17T15:00:00Z",
+          "summary": "Pre-cutoff briefing (189h before forecast cutoff) covering top global net GW energy addition. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probabilities": {
+            "Utility Solar": 0.6906,
+            "Distributed Solar": 0.2128,
+            "Onshore Wind": 0.08,
+            "Natural Gas": 0.0166
+          },
+          "confidence": 0.691
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probabilities": {
+            "Utility Solar": 0.5544,
+            "Distributed Solar": 0.3943,
+            "Onshore Wind": 0.0325,
+            "Natural Gas": 0.0188
+          },
+          "confidence": 0.554
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probabilities": {
+            "Utility Solar": 0.7393,
+            "Distributed Solar": 0.1471,
+            "Onshore Wind": 0.0579,
+            "Natural Gas": 0.0557
+          },
+          "confidence": 0.739
+        }
+      ],
+      "true_latent_probs": {
+        "Utility Solar": 0.56,
+        "Distributed Solar": 0.24,
+        "Onshore Wind": 0.13,
+        "Natural Gas": 0.07
+      },
+      "true_resolution": "Utility Solar"
+    },
+    {
+      "id": 9048,
+      "post_id": 50048,
+      "question_id": 40048,
+      "type": "multiple_choice",
+      "domain": "science",
+      "split": "test",
+      "title": "When will the flagship planetary mission execute its orbital insertion burn?",
+      "description": "Multiple-choice offline fixture for planetary mission orbital insertion window.",
+      "resolution_criteria": "Resolves to the single mutually exclusive option confirmed at resolve_time.",
+      "publish_time": "2026-05-16T12:00:00Z",
+      "cutoff_time": "2026-05-30T12:00:00Z",
+      "resolve_time": "2026-10-27T12:00:00Z",
+      "horizon_days": 150,
+      "options": [
+        "On Schedule",
+        "1-30 Days Late",
+        "31-90 Days Late",
+        "Delayed >90 Days"
+      ],
+      "base_rate": {
+        "probabilities": {
+          "On Schedule": 0.3,
+          "1-30 Days Late": 0.35,
+          "31-90 Days Late": 0.22,
+          "Delayed >90 Days": 0.13
+        }
+      },
+      "news_articles": [
+        {
+          "title": "Updated briefing summarizes key upside and downside catalysts for planetary mission orbital insertion window",
+          "source": "Lancet Brief",
+          "published_at": "2026-05-27T23:00:00Z",
+          "summary": "Pre-cutoff briefing (61h before forecast cutoff) covering planetary mission orbital insertion window. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Analysts remain divided on outlook for planetary mission orbital insertion window",
+          "source": "Nature News",
+          "published_at": "2026-05-25T12:00:00Z",
+          "summary": "Pre-cutoff briefing (120h before forecast cutoff) covering planetary mission orbital insertion window. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "Outside-view historical comparison highlights high variance for planetary mission orbital insertion window",
+          "source": "NASA Mission Log",
+          "published_at": "2026-05-25T00:00:00Z",
+          "summary": "Pre-cutoff briefing (132h before forecast cutoff) covering planetary mission orbital insertion window. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        },
+        {
+          "title": "New data offers conflicting signals ahead of milestone for planetary mission orbital insertion window",
+          "source": "ScienceDaily",
+          "published_at": "2026-05-22T16:00:00Z",
+          "summary": "Pre-cutoff briefing (188h before forecast cutoff) covering planetary mission orbital insertion window. Synthesizes historical frequency, recent reporting, and structural constraints without referencing post-cutoff events."
+        }
+      ],
+      "model_draws": [
+        {
+          "model_name": "model_claude_like",
+          "probabilities": {
+            "On Schedule": 0.255,
+            "1-30 Days Late": 0.1186,
+            "31-90 Days Late": 0.2139,
+            "Delayed >90 Days": 0.4125
+          },
+          "confidence": 0.412
+        },
+        {
+          "model_name": "model_gpt_like",
+          "probabilities": {
+            "On Schedule": 0.2514,
+            "1-30 Days Late": 0.2642,
+            "31-90 Days Late": 0.3309,
+            "Delayed >90 Days": 0.1535
+          },
+          "confidence": 0.35
+        },
+        {
+          "model_name": "model_gemini_like",
+          "probabilities": {
+            "On Schedule": 0.1761,
+            "1-30 Days Late": 0.3482,
+            "31-90 Days Late": 0.1727,
+            "Delayed >90 Days": 0.303
+          },
+          "confidence": 0.35
+        }
+      ],
+      "true_latent_probs": {
+        "On Schedule": 0.18,
+        "1-30 Days Late": 0.29,
+        "31-90 Days Late": 0.33,
+        "Delayed >90 Days": 0.2
+      },
+      "true_resolution": "1-30 Days Late"
+    }
+  ]
+}

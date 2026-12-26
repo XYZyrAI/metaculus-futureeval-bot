@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FutureEval Bot — Offline Backtest Dashboard</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --bg-elev: #121826;
+    --bg-card: #161e2e;
+    --bg-input: #0e1420;
+    --border: #263147;
+    --text: #e6edf7;
+    --text-muted: #93a3be;
+    --accent: #38bdf8;
+    --accent-2: #34d399;
+    --warn: #fbbf24;
+    --danger: #f87171;
+    --purple: #a78bfa;
+    --row-hover: #1c263b;
+    --badge-bg: rgba(56, 189, 248, 0.14);
+    --badge-good-bg: rgba(52, 211, 153, 0.14);
+    --badge-warn-bg: rgba(251, 191, 36, 0.14);
+    --badge-bad-bg: rgba(248, 113, 113, 0.14);
+    --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    --grid: #222c40;
+  }
+  :root[data-theme="light"] {
+    --bg: #f4f6fb;
+    --bg-elev: #ffffff;
+    --bg-card: #ffffff;
+    --bg-input: #f1f5f9;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --accent: #0284c7;
+    --accent-2: #059669;
+    --warn: #d97706;
+    --danger: #dc2626;
+    --purple: #7c3aed;
+    --row-hover: #f1f5f9;
+    --badge-bg: rgba(2, 132, 199, 0.12);
+    --badge-good-bg: rgba(5, 150, 105, 0.12);
+    --badge-warn-bg: rgba(217, 119, 6, 0.12);
+    --badge-bad-bg: rgba(220, 38, 38, 0.12);
+    --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    --grid: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .wrap { max-width: 1360px; margin: 0 auto; padding: 20px 24px 48px; }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+  .title-block h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+  .subtitle { color: var(--text-muted); font-size: 13px; margin-top: 4px; }
+  .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+  }
+  .pill.good { color: var(--accent-2); background: var(--badge-good-bg); border-color: rgba(52,211,153,0.35); }
+  .pill.info { color: var(--accent); background: var(--badge-bg); border-color: rgba(56,189,248,0.35); }
+  .pill.warn { color: var(--warn); background: var(--badge-warn-bg); border-color: rgba(251,191,36,0.35); }
+  .btn {
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .disclaimer {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--warn);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-val { font-size: 26px; font-weight: 700; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .delta-pos { color: var(--accent-2); font-weight: 600; }
+  .delta-neg { color: var(--danger); font-weight: 600; }
+  .section-title { font-size: 15px; font-weight: 700; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 16px; margin-bottom: 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); background: var(--bg-elev); position: sticky; top: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr:hover { background: var(--row-hover); }
+  .highlight-row { background: rgba(52, 211, 153, 0.07); }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+  select, input[type="search"] {
+    background: var(--bg-input);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+  input[type="search"] { min-width: 240px; flex: 1; max-width: 380px; }
+  .table-scroll { overflow-x: auto; max-height: 460px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+  .tag { display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; background: var(--badge-bg); color: var(--accent); }
+  .tag.binary { background: rgba(56,189,248,0.14); color: var(--accent); }
+  .tag.numeric { background: rgba(167,139,250,0.16); color: var(--purple); }
+  .tag.discrete { background: rgba(251,191,36,0.14); color: var(--warn); }
+  .tag.multiple_choice { background: rgba(52,211,153,0.14); color: var(--accent-2); }
+  .svg-box { width: 100%; height: auto; display: block; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab { cursor: pointer; padding: 5px 10px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg-input); color: var(--text-muted); font-size: 12px; font-weight: 600; }
+  .tab.active { background: var(--accent); color: #06121f; border-color: var(--accent); }
+  .footer-note { margin-top: 20px; font-size: 12px; color: var(--text-muted); text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title-block">
+      <h1>FutureEval Bot — Offline Backtest Dashboard</h1>
+      <div class="subtitle" id="meta-subtitle">Loading benchmark metadata...</div>
+    </div>
+    <div class="header-actions">
+      <span class="pill good" id="offline-pill">OFFLINE • 0 API Calls • $0</span>
+      <span class="pill info" id="split-pill">Train/Test Split</span>
+      <button class="btn" id="theme-toggle" type="button">☀️ Light</button>
+    </div>
+  </header>
+
+  <div class="disclaimer" id="disclaimer-box"></div>
+
+  <div class="kpi-grid" id="kpi-grid"></div>
+
+  <div class="card" style="margin-bottom:20px;">
+    <div class="section-title">
+      <span>Strategy Comparison Matrix</span>
+      <div class="tabs" id="split-tabs">
+        <button class="tab active" data-split="all" type="button">All Questions</button>
+        <button class="tab" data-split="train" type="button">Train (24)</button>
+        <button class="tab" data-split="test" type="button">Held-Out Test (24)</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table id="summary-table">
+        <thead>
+          <tr>
+            <th>Strategy</th>
+            <th class="num">Binary Baseline ↑</th>
+            <th class="num">Binary Brier ↓</th>
+            <th class="num">Binary LogLoss ↓</th>
+            <th class="num">Binary ECE ↓</th>
+            <th class="num">Numeric Log ↑</th>
+            <th class="num">Numeric CRPS ↓</th>
+            <th class="num">90% Cov (target .90)</th>
+            <th class="num">MC Baseline ↑</th>
+            <th class="num">MC Brier ↓</th>
+            <th class="num">Overall Baseline ↑</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-title"><span>Binary Calibration Reliability Diagram</span><span class="pill info">10-bin ECE check</span></div>
+      <svg id="cal-svg" class="svg-box" viewBox="0 0 460 300" aria-label="Calibration Reliability Diagram"></svg>
+      <div class="legend" id="cal-legend"></div>
+    </div>
+    <div class="card">
+      <div class="section-title">
+        <span>Sensitivity Sweep (Extremizing d × Shrinkage α)</span>
+        <div class="tabs" id="sweep-tabs">
+          <button class="tab active" data-sweep-split="test" type="button">Held-Out Test</button>
+          <button class="tab" data-sweep-split="train" type="button">Train</button>
+        </div>
+      </div>
+      <svg id="sweep-svg" class="svg-box" viewBox="0 0 460 300" aria-label="Sensitivity Sweep Chart"></svg>
+      <div class="legend" id="sweep-legend"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px;">
+    <div class="section-title"><span>Stress-Test Regimes (Binary + Numeric)</span><span class="pill warn">Robustness Verification</span></div>
+    <div style="overflow-x:auto;">
+      <table id="regime-table">
+        <thead>
+          <tr>
+            <th>Regime</th>
+            <th class="num">Raw LLM Baseline ↑</th>
+            <th class="num">Naive Avg Baseline ↑</th>
+            <th class="num">Upgraded Bot Baseline ↑</th>
+            <th class="num">Gain vs Raw LLM</th>
+            <th class="num">Gain vs Naive Avg</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">
+      <span>Per-Question Score Explorer</span>
+      <span class="pill info" id="explorer-count">0 shown</span>
+    </div>
+    <div class="controls">
+      <input type="search" id="search-input" placeholder="Search title, domain, or ID..." />
+      <select id="type-filter">
+        <option value="all">All Types</option>
+        <option value="binary">Binary</option>
+        <option value="numeric">Continuous Numeric</option>
+        <option value="discrete">Discrete Numeric</option>
+        <option value="multiple_choice">Multiple-Choice</option>
+      </select>
+      <select id="domain-filter">
+        <option value="all">All Domains</option>
+      </select>
+      <select id="split-filter">
+        <option value="all">All Splits</option>
+        <option value="train">Train</option>
+        <option value="test">Held-Out Test</option>
+      </select>
+      <select id="sort-select">
+        <option value="gain_desc">Sort: Bot Gain vs Avg ↓</option>
+        <option value="gain_asc">Sort: Bot Gain vs Avg ↑</option>
+        <option value="id_asc">Sort: Question ID ↑</option>
+        <option value="bot_score_desc">Sort: Bot Score ↓</option>
+      </select>
+    </div>
+    <div class="table-scroll">
+      <table id="explorer-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Type</th>
+            <th>Domain</th>
+            <th>Split</th>
+            <th>Question</th>
+            <th class="num">Outcome</th>
+            <th class="num">Base</th>
+            <th class="num">Raw LLM</th>
+            <th class="num">Naive Avg</th>
+            <th class="num">Upgraded Bot</th>
+            <th class="num">Δ vs Avg</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    Generated by <code>scripts/generate_dashboard.py</code> • Offline fixtures only • Dark-mode default with explicit toggle (Global Rules #11 &amp; #15).
+  </div>
+</div>
+
+<script id="backtest-data" type="application/json">{"generated_at":"2026-12-26T19:48:49Z","dataset_name":"futureeval_offline_calibrated_benchmark_v1","disclaimer":"Offline calibrated historical/synthetic fixtures generated deterministically with strict temporal cutoffs (all mock news published_at <= cutoff_time) and zero lookahead leakage. Not live Metaculus tournament outcomes. Raw model draws simulate empirically documented LLM behaviors (correlated shared-news errors, logit overconfidence ~1.32-1.55x, and narrow numeric spread ~0.56-0.68x).","counts":{"total":48,"binary":24,"numeric":12,"discrete":6,"multiple_choice":6,"train":24,"test":24},"network_blocked":true,"active_params":{"extremize_d":0.95,"base_rate_alpha":0.25,"cdf_base_tail_mix":0.12,"mc_temperature_d":0.9},"tuned_params_comparison":{"all":{"base_rate":{"binary_baseline_score":12.475,"binary_brier":0.21007,"binary_log_loss":0.60668,"binary_ece":0.18,"binary_sharpness":0.1575,"num_disc_log_score":13.712,"num_disc_log_nats":0.2742,"num_disc_crps":0.11961,"num_disc_cov90":0.9444,"num_disc_cov50":0.2222,"mc_baseline_score":13.64,"mc_brier":0.6472,"mc_log_loss":1.22662,"overall_baseline_score":13.084},"raw_single":{"binary_baseline_score":18.922,"binary_brier":0.18781,"binary_log_loss":0.56199,"binary_ece":0.13589,"binary_sharpness":0.26446,"num_disc_log_score":-5.0,"num_disc_log_nats":-0.1,"num_disc_crps":0.11364,"num_disc_cov90":0.6111,"num_disc_cov50":0.1111,"mc_baseline_score":-3.469,"mc_brier":0.69882,"mc_log_loss":1.45824,"overall_baseline_score":7.153},"naive_avg":{"binary_baseline_score":13.39,"binary_brier":0.20276,"binary_log_loss":0.60033,"binary_ece":0.19924,"binary_sharpness":0.25949,"num_disc_log_score":16.263,"num_disc_log_nats":0.3253,"num_disc_crps":0.10642,"num_disc_cov90":0.7222,"num_disc_cov50":0.2778,"mc_baseline_score":5.023,"mc_brier":0.70011,"mc_log_loss":1.34089,"overall_baseline_score":13.422},"upgraded_bot":{"binary_baseline_score":16.606,"binary_brier":0.1965,"binary_log_loss":0.57805,"binary_ece":0.19953,"binary_sharpness":0.14951,"num_disc_log_score":24.11,"num_disc_log_nats":0.4822,"num_disc_crps":0.10182,"num_disc_cov90":0.9444,"num_disc_cov50":0.5,"mc_baseline_score":9.388,"mc_brier":0.66804,"mc_log_loss":1.28271,"overall_baseline_score":18.518}},"train":{"base_rate":{"binary_baseline_score":23.374,"binary_brier":0.17852,"binary_log_loss":0.53113,"binary_ece":0.215,"binary_sharpness":0.18167,"num_disc_log_score":16.184,"num_disc_log_nats":0.3237,"num_disc_crps":0.11082,"num_disc_cov90":1.0,"num_disc_cov50":0.2222,"mc_baseline_score":27.944,"mc_brier":0.54093,"mc_log_loss":0.99891,"overall_baseline_score":21.249},"raw_single":{"binary_baseline_score":-2.551,"binary_brier":0.24447,"binary_log_loss":0.71083,"binary_ece":0.24791,"binary_sharpness":0.28892,"num_disc_log_score":5.697,"num_disc_log_nats":0.1139,"num_disc_crps":0.09424,"num_disc_cov90":0.6667,"num_disc_cov50":0.1111,"mc_baseline_score":44.329,"mc_brier":0.45255,"mc_log_loss":0.77176,"overall_baseline_score":6.402},"naive_avg":{"binary_baseline_score":-10.541,"binary_brier":0.27047,"binary_log_loss":0.76621,"binary_ece":0.32387,"binary_sharpness":0.2849,"num_disc_log_score":28.171,"num_disc_log_nats":0.5634,"num_disc_crps":0.08315,"num_disc_cov90":0.7778,"num_disc_cov50":0.2222,"mc_baseline_score":32.376,"mc_brier":0.5709,"mc_log_loss":0.93746,"overall_baseline_score":9.341},"upgraded_bot":{"binary_baseline_score":13.568,"binary_brier":0.20952,"binary_log_loss":0.5991,"binary_ece":0.11509,"binary_sharpness":0.17387,"num_disc_log_score":24.789,"num_disc_log_nats":0.4958,"num_disc_crps":0.08745,"num_disc_cov90":1.0,"num_disc_cov50":0.4444,"mc_baseline_score":35.152,"mc_brier":0.52117,"mc_log_loss":0.89898,"overall_baseline_score":20.474}},"test":{"base_rate":{"binary_baseline_score":1.576,"binary_brier":0.24162,"binary_log_loss":0.68223,"binary_ece":0.23667,"binary_sharpness":0.13333,"num_disc_log_score":11.239,"num_disc_log_nats":0.2248,"num_disc_crps":0.1284,"num_disc_cov90":0.8889,"num_disc_cov50":0.2222,"mc_baseline_score":-0.664,"mc_brier":0.75347,"mc_log_loss":1.45434,"overall_baseline_score":4.919},"raw_single":{"binary_baseline_score":40.395,"binary_brier":0.13115,"binary_log_loss":0.41315,"binary_ece":0.17042,"binary_sharpness":0.23999,"num_disc_log_score":-15.696,"num_disc_log_nats":-0.3139,"num_disc_crps":0.13304,"num_disc_cov90":0.5556,"num_disc_cov50":0.1111,"mc_baseline_score":-51.268,"mc_brier":0.9451,"mc_log_loss":2.14472,"overall_baseline_score":7.903},"naive_avg":{"binary_baseline_score":37.321,"binary_brier":0.13505,"binary_log_loss":0.43446,"binary_ece":0.26576,"binary_sharpness":0.2341,"num_disc_log_score":4.356,"num_disc_log_nats":0.0871,"num_disc_crps":0.12969,"num_disc_cov90":0.6667,"num_disc_cov50":0.3333,"mc_baseline_score":-22.33,"mc_brier":0.82932,"mc_log_loss":1.74431,"overall_baseline_score":17.503},"upgraded_bot":{"binary_baseline_score":19.643,"binary_brier":0.18348,"binary_log_loss":0.55699,"binary_ece":0.34065,"binary_sharpness":0.12515,"num_disc_log_score":23.432,"num_disc_log_nats":0.4686,"num_disc_crps":0.11619,"num_disc_cov90":0.8889,"num_disc_cov50":0.5556,"mc_baseline_score":-16.376,"mc_brier":0.81492,"mc_log_loss":1.66643,"overall_baseline_score":16.561}}},"summaries":{"all":{"base_rate":{"binary_baseline_score":12.475,"binary_brier":0.21007,"binary_log_loss":0.60668,"binary_ece":0.18,"binary_sharpness":0.1575,"num_disc_log_score":13.712,"num_disc_log_nats":0.2742,"num_disc_crps":0.11961,"num_disc_cov90":0.9444,"num_disc_cov50":0.2222,"mc_baseline_score":13.64,"mc_brier":0.6472,"mc_log_loss":1.22662,"overall_baseline_score":13.084},"raw_single":{"binary_baseline_score":18.922,"binary_brier":0.18781,"binary_log_loss":0.56199,"binary_ece":0.13589,"binary_sharpness":0.26446,"num_disc_log_score":-5.0,"num_disc_log_nats":-0.1,"num_disc_crps":0.11364,"num_disc_cov90":0.6111,"num_disc_cov50":0.1111,"mc_baseline_score":-3.469,"mc_brier":0.69882,"mc_log_loss":1.45824,"overall_baseline_score":7.153},"naive_avg":{"binary_baseline_score":13.39,"binary_brier":0.20276,"binary_log_loss":0.60033,"binary_ece":0.19924,"binary_sharpness":0.25949,"num_disc_log_score":16.263,"num_disc_log_nats":0.3253,"num_disc_crps":0.10642,"num_disc_cov90":0.7222,"num_disc_cov50":0.2778,"mc_baseline_score":5.023,"mc_brier":0.70011,"mc_log_loss":1.34089,"overall_baseline_score":13.422},"upgraded_bot":{"binary_baseline_score":17.619,"binary_brier":0.19413,"binary_log_loss":0.57102,"binary_ece":0.17874,"binary_sharpness":0.21647,"num_disc_log_score":25.026,"num_disc_log_nats":0.5005,"num_disc_crps":0.10063,"num_disc_cov90":0.8889,"num_disc_cov50":0.3333,"mc_baseline_score":9.388,"mc_brier":0.66804,"mc_log_loss":1.28271,"overall_baseline_score":19.368}},"train":{"base_rate":{"binary_baseline_score":23.374,"binary_brier":0.17852,"binary_log_loss":0.53113,"binary_ece":0.215,"binary_sharpness":0.18167,"num_disc_log_score":16.184,"num_disc_log_nats":0.3237,"num_disc_crps":0.11082,"num_disc_cov90":1.0,"num_disc_cov50":0.2222,"mc_baseline_score":27.944,"mc_brier":0.54093,"mc_log_loss":0.99891,"overall_baseline_score":21.249},"raw_single":{"binary_baseline_score":-2.551,"binary_brier":0.24447,"binary_log_loss":0.71083,"binary_ece":0.24791,"binary_sharpness":0.28892,"num_disc_log_score":5.697,"num_disc_log_nats":0.1139,"num_disc_crps":0.09424,"num_disc_cov90":0.6667,"num_disc_cov50":0.1111,"mc_baseline_score":44.329,"mc_brier":0.45255,"mc_log_loss":0.77176,"overall_baseline_score":6.402},"naive_avg":{"binary_baseline_score":-10.541,"binary_brier":0.27047,"binary_log_loss":0.76621,"binary_ece":0.32387,"binary_sharpness":0.2849,"num_disc_log_score":28.171,"num_disc_log_nats":0.5634,"num_disc_crps":0.08315,"num_disc_cov90":0.7778,"num_disc_cov50":0.2222,"mc_baseline_score":32.376,"mc_brier":0.5709,"mc_log_loss":0.93746,"overall_baseline_score":9.341},"upgraded_bot":{"binary_baseline_score":5.365,"binary_brier":0.23526,"binary_log_loss":0.65596,"binary_ece":0.30702,"binary_sharpness":0.24379,"num_disc_log_score":27.236,"num_disc_log_nats":0.5447,"num_disc_crps":0.08341,"num_disc_cov90":1.0,"num_disc_cov50":0.2222,"mc_baseline_score":35.152,"mc_brier":0.52117,"mc_log_loss":0.89898,"overall_baseline_score":17.29}},"test":{"base_rate":{"binary_baseline_score":1.576,"binary_brier":0.24162,"binary_log_loss":0.68223,"binary_ece":0.23667,"binary_sharpness":0.13333,"num_disc_log_score":11.239,"num_disc_log_nats":0.2248,"num_disc_crps":0.1284,"num_disc_cov90":0.8889,"num_disc_cov50":0.2222,"mc_baseline_score":-0.664,"mc_brier":0.75347,"mc_log_loss":1.45434,"overall_baseline_score":4.919},"raw_single":{"binary_baseline_score":40.395,"binary_brier":0.13115,"binary_log_loss":0.41315,"binary_ece":0.17042,"binary_sharpness":0.23999,"num_disc_log_score":-15.696,"num_disc_log_nats":-0.3139,"num_disc_crps":0.13304,"num_disc_cov90":0.5556,"num_disc_cov50":0.1111,"mc_baseline_score":-51.268,"mc_brier":0.9451,"mc_log_loss":2.14472,"overall_baseline_score":7.903},"naive_avg":{"binary_baseline_score":37.321,"binary_brier":0.13505,"binary_log_loss":0.43446,"binary_ece":0.26576,"binary_sharpness":0.2341,"num_disc_log_score":4.356,"num_disc_log_nats":0.0871,"num_disc_crps":0.12969,"num_disc_cov90":0.6667,"num_disc_cov50":0.3333,"mc_baseline_score":-22.33,"mc_brier":0.82932,"mc_log_loss":1.74431,"overall_baseline_score":17.503},"upgraded_bot":{"binary_baseline_score":29.873,"binary_brier":0.153,"binary_log_loss":0.48608,"binary_ece":0.19145,"binary_sharpness":0.18915,"num_disc_log_score":22.816,"num_disc_log_nats":0.4563,"num_disc_crps":0.11784,"num_disc_cov90":0.7778,"num_disc_cov50":0.4444,"mc_baseline_score":-16.376,"mc_brier":0.81492,"mc_log_loss":1.66643,"overall_baseline_score":21.446}}},"calibration_curves":{"base_rate":[{"bin_low":0.0,"bin_high":0.1,"count":1,"mean_pred":0.05,"obs_rate":0.0},{"bin_low":0.1,"bin_high":0.2,"count":1,"mean_pred":0.18,"obs_rate":0.0},{"bin_low":0.2,"bin_high":0.3,"count":4,"mean_pred":0.2375,"obs_rate":0.25},{"bin_low":0.3,"bin_high":0.4,"count":6,"mean_pred":0.3333,"obs_rate":0.5},{"bin_low":0.4,"bin_high":0.5,"count":5,"mean_pred":0.43,"obs_rate":0.4},{"bin_low":0.5,"bin_high":0.6,"count":4,"mean_pred":0.545,"obs_rate":1.0},{"bin_low":0.6,"bin_high":0.7,"count":3,"mean_pred":0.6433,"obs_rate":1.0},{"bin_low":0.7,"bin_high":0.8,"count":0,"mean_pred":null,"obs_rate":null},{"bin_low":0.8,"bin_high":0.9,"count":0,"mean_pred":null,"obs_rate":null},{"bin_low":0.9,"bin_high":1.0,"count":0,"mean_pred":null,"obs_rate":null}],"raw_single":[{"bin_low":0.0,"bin_high":0.1,"count":1,"mean_pred":0.0546,"obs_rate":0.0},{"bin_low":0.1,"bin_high":0.2,"count":6,"mean_pred":0.1339,"obs_rate":0.3333},{"bin_low":0.2,"bin_high":0.3,"count":2,"mean_pred":0.2833,"obs_rate":0.5},{"bin_low":0.3,"bin_high":0.4,"count":2,"mean_pred":0.3265,"obs_rate":0.0},{"bin_low":0.4,"bin_high":0.5,"count":1,"mean_pred":0.4708,"obs_rate":1.0},{"bin_low":0.5,"bin_high":0.6,"count":5,"mean_pred":0.5593,"obs_rate":0.6},{"bin_low":0.6,"bin_high":0.7,"count":0,"mean_pred":null,"obs_rate":null},{"bin_low":0.7,"bin_high":0.8,"count":0,"mean_pred":null,"obs_rate":null},{"bin_low":0.8,"bin_high":0.9,"count":6,"mean_pred":0.8575,"obs_rate":0.8333},{"bin_low":0.9,"bin_high":1.0,"count":1,"mean_pred":0.9537,"obs_rate":1.0}],"naive_avg":[{"bin_low":0.0,"bin_high":0.1,"count":2,"mean_pred":0.0543,"obs_rate":0.0},{"bin_low":0.1,"bin_high":0.2,"count":5,"mean_pred":0.1371,"obs_rate":0.4},{"bin_low":0.2,"bin_high":0.3,"count":2,"mean_pred":0.2634,"obs_rate":0.5},{"bin_low":0.3,"bin_high":0.4,"count":1,"mean_pred":0.374,"obs_rate":0.0},{"bin_low":0.4,"bin_high":0.5,"count":3,"mean_pred":0.4697,"obs_rate":0.6667},{"bin_low":0.5,"bin_high":0.6,"count":1,"mean_pred":0.5259,"obs_rate":0.0},{"bin_low":0.6,"bin_high":0.7,"count":3,"mean_pred":0.6499,"obs_rate":0.6667},{"bin_low":0.7,"bin_high":0.8,"count":3,"mean_pred":0.7687,"obs_rate":1.0},{"bin_low":0.8,"bin_high":0.9,"count":3,"mean_pred":0.8668,"obs_rate":0.6667},{"bin_low":0.9,"bin_high":1.0,"count":1,"mean_pred":0.9499,"obs_rate":1.0}],"upgraded_bot":[{"bin_low":0.0,"bin_high":0.1,"count":1,"mean_pred":0.0488,"obs_rate":0.0},{"bin_low":0.1,"bin_high":0.2,"count":3,"mean_pred":0.1738,"obs_rate":0.3333},{"bin_low":0.2,"bin_high":0.3,"count":5,"mean_pred":0.2404,"obs_rate":0.4},{"bin_low":0.3,"bin_high":0.4,"count":2,"mean_pred":0.3688,"obs_rate":0.0},{"bin_low":0.4,"bin_high":0.5,"count":3,"mean_pred":0.459,"obs_rate":0.6667},{"bin_low":0.5,"bin_high":0.6,"count":2,"mean_pred":0.5461,"obs_rate":0.5},{"bin_low":0.6,"bin_high":0.7,"count":3,"mean_pred":0.6704,"obs_rate":1.0},{"bin_low":0.7,"bin_high":0.8,"count":3,"mean_pred":0.7502,"obs_rate":0.6667},{"bin_low":0.8,"bin_high":0.9,"count":1,"mean_pred":0.821,"obs_rate":1.0},{"bin_low":0.9,"bin_high":1.0,"count":1,"mean_pred":0.9069,"obs_rate":1.0}]},"sensitivity_sweep":{"d_values":[0.6,0.7,0.8,0.9,1.0,1.1,1.25],"alpha_values":[0.15,0.25,0.35,0.45],"best_on_train":{"d":0.7,"alpha":0.45,"train_binary_baseline":13.568},"grid":[{"d":0.6,"alpha":0.15,"train_binary_baseline":7.956,"test_binary_baseline":24.333},{"d":0.7,"alpha":0.15,"train_binary_baseline":6.618,"test_binary_baseline":27.045},{"d":0.8,"alpha":0.15,"train_binary_baseline":4.727,"test_binary_baseline":29.419},{"d":0.9,"alpha":0.15,"train_binary_baseline":2.351,"test_binary_baseline":31.477},{"d":1.0,"alpha":0.15,"train_binary_baseline":-0.998,"test_binary_baseline":33.493},{"d":1.1,"alpha":0.15,"train_binary_baseline":-4.389,"test_binary_baseline":35.306},{"d":1.25,"alpha":0.15,"train_binary_baseline":-10.008,"test_binary_baseline":37.467},{"d":0.6,"alpha":0.25,"train_binary_baseline":9.922,"test_binary_baseline":22.22},{"d":0.7,"alpha":0.25,"train_binary_baseline":9.211,"test_binary_baseline":24.767},{"d":0.8,"alpha":0.25,"train_binary_baseline":7.998,"test_binary_baseline":27.017},{"d":0.9,"alpha":0.25,"train_binary_baseline":6.342,"test_binary_baseline":28.988},{"d":1.0,"alpha":0.25,"train_binary_baseline":3.898,"test_binary_baseline":30.952},{"d":1.1,"alpha":0.25,"train_binary_baseline":1.185,"test_binary_baseline":32.753},{"d":1.25,"alpha":0.25,"train_binary_baseline":-3.373,"test_binary_baseline":34.942},{"d":0.6,"alpha":0.35,"train_binary_baseline":11.676,"test_binary_baseline":19.964},{"d":0.7,"alpha":0.35,"train_binary_baseline":11.533,"test_binary_baseline":22.302},{"d":0.8,"alpha":0.35,"train_binary_baseline":10.939,"test_binary_baseline":24.381},{"d":0.9,"alpha":0.35,"train_binary_baseline":9.944,"test_binary_baseline":26.215},{"d":1.0,"alpha":0.35,"train_binary_baseline":8.342,"test_binary_baseline":28.065},{"d":1.1,"alpha":0.35,"train_binary_baseline":6.266,"test_binary_baseline":29.815},{"d":1.25,"alpha":0.35,"train_binary_baseline":2.713,"test_binary_baseline":31.972},{"d":0.6,"alpha":0.45,"train_binary_baseline":13.208,"test_binary_baseline":17.562},{"d":0.7,"alpha":0.45,"train_binary_baseline":13.568,"test_binary_baseline":19.643},{"d":0.8,"alpha":0.45,"train_binary_baseline":13.526,"test_binary_baseline":21.501},{"d":0.9,"alpha":0.45,"train_binary_baseline":13.124,"test_binary_baseline":23.144},{"d":1.0,"alpha":0.45,"train_binary_baseline":12.286,"test_binary_baseline":24.813},{"d":1.1,"alpha":0.45,"train_binary_baseline":10.792,"test_binary_baseline":26.465},{"d":1.25,"alpha":0.45,"train_binary_baseline":8.165,"test_binary_baseline":28.52}]},"regimes":[{"label":"Standard Empirical LLM","description":"Correlated draws, ~1.4x logit overconfidence, ~0.61x numeric spread.","raw_single_baseline":7.153,"naive_avg_baseline":13.422,"upgraded_bot_baseline":19.368},{"label":"Severe Overconfidence","description":"Heavy overconfidence (~1.9x logit shift vs base) and sharp ~0.48x CDF spread.","raw_single_baseline":-1.957,"naive_avg_baseline":8.536,"upgraded_bot_baseline":17.422},{"label":"Already Well-Calibrated","description":"Mild ~1.0x logit scale and ~1.5x wider numeric CDFs (near truth).","raw_single_baseline":15.606,"naive_avg_baseline":16.431,"upgraded_bot_baseline":19.627}],"per_question":[{"id":9001,"type":"binary","domain":"geopolitics","split":"train","title":"Will Country A and Country B sign a formal maritime trade pact before quarter end?","horizon_days":25.0,"outcome_label":"NO","scores":{"base_rate":48.543,"raw_single":-178.289,"naive_avg":-187.832,"upgraded_bot":-97.257}},{"id":9002,"type":"binary","domain":"geopolitics","split":"test","title":"Will an international peacekeeping mandate be extended for at least 6 months?","horizon_days":14.0,"outcome_label":"YES","scores":{"base_rate":37.851,"raw_single":78.409,"naive_avg":81.054,"upgraded_bot":71.546}},{"id":9003,"type":"binary","domain":"geopolitics","split":"train","title":"Will sanctions on dual-use industrial exports be expanded before the summit deadline?","horizon_days":75.0,"outcome_label":"NO","scores":{"base_rate":13.75,"raw_single":78.71,"naive_avg":78.994,"upgraded_bot":64.157}},{"id":9004,"type":"binary","domain":"geopolitics","split":"test","title":"Will snap parliamentary elections be called in the coalition government within 120 days?","horizon_days":120.0,"outcome_label":"NO","scores":{"base_rate":64.155,"raw_single":53.784,"naive_avg":48.817,"upgraded_bot":50.014}},{"id":9005,"type":"binary","domain":"ai","split":"train","title":"Will an open-weight model exceed 80% on the Verified Coding Benchmark suite before deadline?","horizon_days":35.0,"outcome_label":"NO","scores":{"base_rate":37.851,"raw_single":42.094,"naive_avg":32.423,"upgraded_bot":33.244}},{"id":9006,"type":"binary","domain":"ai","split":"test","title":"Will a top-3 AI lab announce an independent third-party safety eval framework with public weights?","horizon_days":60.0,"outcome_label":"NO","scores":{"base_rate":26.303,"raw_single":81.426,"naive_avg":81.377,"upgraded_bot":68.976}},{"id":9007,"type":"binary","domain":"ai","split":"train","title":"Will EU AI Act enforcement issue its first formal fine exceeding EUR 1M?","horizon_days":90.0,"outcome_label":"NO","scores":{"base_rate":58.496,"raw_single":43.851,"naive_avg":22.569,"upgraded_bot":34.011}},{"id":9008,"type":"binary","domain":"ai","split":"test","title":"Will multimodal agent API median token pricing drop by at least 35% in 150 days?","horizon_days":150.0,"outcome_label":"YES","scores":{"base_rate":13.75,"raw_single":79.194,"naive_avg":78.135,"upgraded_bot":61.417}},{"id":9009,"type":"binary","domain":"macro","split":"train","title":"Will the Federal Reserve cut its target policy rate at the next scheduled FOMC meeting?","horizon_days":18.0,"outcome_label":"YES","scores":{"base_rate":0.0,"raw_single":-154.288,"naive_avg":-206.572,"upgraded_bot":-133.219}},{"id":9010,"type":"binary","domain":"macro","split":"test","title":"Will US core CPI YoY print below 2.7% in the upcoming BLS monthly release?","horizon_days":10.0,"outcome_label":"YES","scores":{"base_rate":-39.593,"raw_single":25.169,"naive_avg":58.554,"upgraded_bot":44.032}},{"id":9011,"type":"binary","domain":"macro","split":"train","title":"Will Eurozone headline inflation settle below 2.0% for two consecutive prints?","horizon_days":110.0,"outcome_label":"YES","scores":{"base_rate":-64.386,"raw_single":-218.05,"naive_avg":-175.926,"upgraded_bot":-130.5}},{"id":9012,"type":"binary","domain":"macro","split":"test","title":"Will Brent crude front-month settle above $95/bbl on any trading day before cutoff?","horizon_days":45.0,"outcome_label":"NO","scores":{"base_rate":52.607,"raw_single":-8.681,"naive_avg":-7.674,"upgraded_bot":10.504}},{"id":9013,"type":"binary","domain":"tech","split":"train","title":"Will a major mobile OS ship native on-device MCP tool support in its public beta?","horizon_days":80.0,"outcome_label":"YES","scores":{"base_rate":-73.697,"raw_single":19.56,"naive_avg":-1.781,"upgraded_bot":-18.44}},{"id":9014,"type":"binary","domain":"tech","split":"test","title":"Will leading-edge foundry 2nm commercial wafer shipments begin before target quarter end?","horizon_days":140.0,"outcome_label":"YES","scores":{"base_rate":26.303,"raw_single":78.977,"naive_avg":59.798,"upgraded_bot":46.593}},{"id":9015,"type":"binary","domain":"tech","split":"train","title":"Will a consumer AR glasses release exceed 500k units in first-quarter sell-through?","horizon_days":165.0,"outcome_label":"NO","scores":{"base_rate":71.37,"raw_single":82.114,"naive_avg":88.393,"upgraded_bot":80.001}},{"id":9016,"type":"binary","domain":"tech","split":"test","title":"Will a top-5 cloud provider experience a multi-region control-plane outage exceeding 2 hours?","horizon_days":30.0,"outcome_label":"YES","scores":{"base_rate":-132.193,"raw_single":-77.3,"naive_avg":-113.184,"upgraded_bot":-104.718}},{"id":9017,"type":"binary","domain":"climate","split":"train","title":"Will global sea surface temperature anomaly stay above +0.9C in the monthly NOAA report?","horizon_days":12.0,"outcome_label":"YES","scores":{"base_rate":44.361,"raw_single":93.161,"naive_avg":92.585,"upgraded_bot":85.904}},{"id":9018,"type":"binary","domain":"climate","split":"test","title":"Will EU carbon allowance futures (EUA) close above EUR 85/t before deadline?","horizon_days":55.0,"outcome_label":"YES","scores":{"base_rate":-25.154,"raw_single":-8.681,"naive_avg":-0.019,"upgraded_bot":-7.469}},{"id":9019,"type":"binary","domain":"climate","split":"train","title":"Will a grid-scale iron-air battery installation reach 100 MWh commercial commissioning?","horizon_days":130.0,"outcome_label":"NO","scores":{"base_rate":37.851,"raw_single":-2.738,"naive_avg":-32.349,"upgraded_bot":-2.886}},{"id":9020,"type":"binary","domain":"climate","split":"test","title":"Will Atlantic hurricane season record at least 3 Category 4+ storms by season close?","horizon_days":95.0,"outcome_label":"YES","scores":{"base_rate":-32.193,"raw_single":23.928,"naive_avg":41.374,"upgraded_bot":21.97}},{"id":9021,"type":"binary","domain":"science","split":"train","title":"Will an orbital heavy-lift rocket complete a booster catch on its next integrated flight test?","horizon_days":20.0,"outcome_label":"YES","scores":{"base_rate":13.75,"raw_single":71.37,"naive_avg":67.603,"upgraded_bot":56.584}},{"id":9022,"type":"binary","domain":"science","split":"test","title":"Will a Phase 3 mRNA therapeutic trial meet its primary efficacy endpoint upon readout?","horizon_days":70.0,"outcome_label":"NO","scores":{"base_rate":5.658,"raw_single":77.062,"naive_avg":74.565,"upgraded_bot":59.527}},{"id":9023,"type":"binary","domain":"science","split":"train","title":"Will a new room-pressure superconductor claim pass independent multi-lab replication?","horizon_days":180.0,"outcome_label":"NO","scores":{"base_rate":92.6,"raw_single":91.9,"naive_avg":95.407,"upgraded_bot":92.782}},{"id":9024,"type":"binary","domain":"science","split":"test","title":"Will global confirmed orbital launches exceed 280 for the tracking year?","horizon_days":100.0,"outcome_label":"YES","scores":{"base_rate":21.412,"raw_single":81.459,"naive_avg":45.052,"upgraded_bot":36.083}},{"id":9025,"type":"numeric","domain":"macro","split":"train","title":"What will the US unemployment rate (%) be in the upcoming jobs report?","horizon_days":14.0,"outcome_label":"4.709","scores":{"base_rate":16.747,"raw_single":84.732,"naive_avg":43.931,"upgraded_bot":38.546}},{"id":9026,"type":"numeric","domain":"ai","split":"test","title":"What score (%) will the top open-weight model achieve on GPQA-Diamond at close?","horizon_days":45.0,"outcome_label":"79.88","scores":{"base_rate":2.759,"raw_single":73.521,"naive_avg":63.69,"upgraded_bot":50.934}},{"id":9027,"type":"numeric","domain":"climate","split":"train","title":"What will renewable electricity share (%) in Germany be for the target quarter?","horizon_days":90.0,"outcome_label":"71.87","scores":{"base_rate":-1.122,"raw_single":52.827,"naive_avg":55.015,"upgraded_bot":41.7}},{"id":9028,"type":"numeric","domain":"macro","split":"test","title":"What will US 10-year Treasury yield (%) be on the final business day of the quarter?","horizon_days":60.0,"outcome_label":"4.329","scores":{"base_rate":44.974,"raw_single":-169.243,"naive_avg":-1.066,"upgraded_bot":14.337}},{"id":9029,"type":"numeric","domain":"tech","split":"train","title":"What will quarterly global EV deliveries (millions) reach?","horizon_days":85.0,"outcome_label":"6.661","scores":{"base_rate":-14.371,"raw_single":76.3,"naive_avg":45.592,"upgraded_bot":30.597}},{"id":9030,"type":"numeric","domain":"climate","split":"test","title":"What will the global mean temperature anomaly (C, vs 1951-1980) print for the quarter?","horizon_days":30.0,"outcome_label":"1.522","scores":{"base_rate":28.45,"raw_single":75.986,"naive_avg":73.934,"upgraded_bot":59.4}},{"id":9031,"type":"numeric","domain":"ai","split":"train","title":"How many million active weekly developers will use the open coding CLI tool?","horizon_days":120.0,"outcome_label":"10.08","scores":{"base_rate":14.516,"raw_single":57.514,"naive_avg":50.001,"upgraded_bot":34.524}},{"id":9032,"type":"numeric","domain":"tech","split":"test","title":"What will the total monthly API inference revenue ($M) be for the flagship open platform?","horizon_days":150.0,"outcome_label":"1318.3","scores":{"base_rate":-72.657,"raw_single":-106.474,"naive_avg":-99.173,"upgraded_bot":-3.568}},{"id":9033,"type":"numeric","domain":"science","split":"train","title":"What will total verified mass (metric tons) placed into LEO by private launchers reach in H1?","horizon_days":105.0,"outcome_label":"350.16","scores":{"base_rate":7.594,"raw_single":-123.044,"naive_avg":32.52,"upgraded_bot":23.46}},{"id":9034,"type":"numeric","domain":"macro","split":"test","title":"What will total monthly stablecoin settlement volume ($B) average during the month?","horizon_days":40.0,"outcome_label":"177.09","scores":{"base_rate":30.249,"raw_single":66.763,"naive_avg":73.622,"upgraded_bot":59.162}},{"id":9035,"type":"numeric","domain":"geopolitics","split":"train","title":"How many thousand tons of sovereign gold net purchases will central banks report for Q2?","horizon_days":75.0,"outcome_label":"363.29","scores":{"base_rate":20.806,"raw_single":-2.977,"naive_avg":32.167,"upgraded_bot":25.516}},{"id":9036,"type":"numeric","domain":"science","split":"test","title":"What peak solar flux (sfu) will occur during the next 60-day monitoring window?","horizon_days":60.0,"outcome_label":"192.44","scores":{"base_rate":37.605,"raw_single":-3.913,"naive_avg":17.832,"upgraded_bot":24.559}},{"id":9037,"type":"discrete","domain":"macro","split":"train","title":"How many 25bp rate cuts will the ECB enact during the next 6 scheduled meetings?","horizon_days":140.0,"outcome_label":"3.0","scores":{"base_rate":29.666,"raw_single":-179.435,"naive_avg":-75.261,"upgraded_bot":-14.197}},{"id":9038,"type":"discrete","domain":"geopolitics","split":"test","title":"How many UN Security Council resolutions on the region will pass this quarter?","horizon_days":70.0,"outcome_label":"1.0","scores":{"base_rate":2.515,"raw_single":-164.149,"naive_avg":-149.984,"upgraded_bot":-51.091}},{"id":9039,"type":"discrete","domain":"ai","split":"train","title":"How many frontier labs will release an open-weight model >100B params before deadline?","horizon_days":95.0,"outcome_label":"6.0","scores":{"base_rate":45.995,"raw_single":31.681,"naive_avg":45.654,"upgraded_bot":41.853}},{"id":9040,"type":"discrete","domain":"science","split":"test","title":"How many successful crewed orbital launches will occur in the tracking half-year?","horizon_days":115.0,"outcome_label":"6.0","scores":{"base_rate":48.648,"raw_single":68.851,"naive_avg":31.766,"upgraded_bot":33.226}},{"id":9041,"type":"discrete","domain":"tech","split":"train","title":"How many top-20 npm packages will report a critical supply-chain advisory in 30 days?","horizon_days":30.0,"outcome_label":"1.0","scores":{"base_rate":25.827,"raw_single":53.673,"naive_avg":23.917,"upgraded_bot":23.127}},{"id":9042,"type":"discrete","domain":"climate","split":"test","title":"How many named storms will form in the Eastern Pacific during the 45-day window?","horizon_days":45.0,"outcome_label":"9.0","scores":{"base_rate":-21.394,"raw_single":17.39,"naive_avg":28.585,"upgraded_bot":18.388}},{"id":9043,"type":"multiple_choice","domain":"macro","split":"train","title":"Which central bank will deliver the first cumulative 50bp cut cycle?","horizon_days":65.0,"outcome_label":"ECB","scores":{"base_rate":13.152,"raw_single":-8.115,"naive_avg":-34.499,"upgraded_bot":-9.14}},{"id":9044,"type":"multiple_choice","domain":"ai","split":"test","title":"Which model family will top the coding agent leaderboard at close?","horizon_days":40.0,"outcome_label":"OpenWeight-D","scores":{"base_rate":-47.171,"raw_single":-135.893,"naive_avg":-100.0,"upgraded_bot":-82.563}},{"id":9045,"type":"multiple_choice","domain":"geopolitics","split":"train","title":"What outcome will the bilateral trade negotiation reach by deadline?","horizon_days":95.0,"outcome_label":"Extended Talks","scores":{"base_rate":28.28,"raw_single":67.807,"naive_avg":61.445,"upgraded_bot":52.986}},{"id":9046,"type":"multiple_choice","domain":"tech","split":"test","title":"Which packaging standard will see the highest share of new AI agent releases?","horizon_days":120.0,"outcome_label":"MCP Registry","scores":{"base_rate":20.906,"raw_single":35.879,"naive_avg":34.86,"upgraded_bot":28.598}},{"id":9047,"type":"multiple_choice","domain":"climate","split":"train","title":"Which energy source will add the most net GW globally in the target quarter?","horizon_days":100.0,"outcome_label":"Utility Solar","scores":{"base_rate":42.4,"raw_single":73.296,"naive_avg":70.183,"upgraded_bot":61.611}},{"id":9048,"type":"multiple_choice","domain":"science","split":"test","title":"When will the flagship planetary mission execute its orbital insertion burn?","horizon_days":150.0,"outcome_label":"1-30 Days Late","scores":{"base_rate":24.271,"raw_single":-53.791,"naive_avg":-1.851,"upgraded_bot":4.836}}]}</script>
+<script>
+(function() {
+  "use strict";
+  const STORAGE_KEY = "futureeval_backtest_theme";
+  const htmlEl = document.documentElement;
+  const toggleBtn = document.getElementById("theme-toggle");
+
+  function applyTheme(theme) {
+    const mode = theme === "light" ? "light" : "dark";
+    htmlEl.setAttribute("data-theme", mode);
+    toggleBtn.textContent = mode === "dark" ? "☀️ Light" : "🌙 Dark";
+  }
+
+  let savedTheme = "dark";
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    if (stored === "light" || stored === "dark") savedTheme = stored;
+  } catch (e) {
+    savedTheme = "dark";
+  }
+  applyTheme(savedTheme);
+
+  toggleBtn.addEventListener("click", function() {
+    const next = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, next);
+    } catch (e) {}
+  });
+
+  const DATA = JSON.parse(document.getElementById("backtest-data").textContent);
+  const STRATEGIES = [
+    { key: "base_rate", label: "Base-Rate Only", color: "#94a3b8" },
+    { key: "raw_single", label: "Single Raw LLM", color: "#f87171" },
+    { key: "naive_avg", label: "Naive Simple Avg", color: "#fbbf24" },
+    { key: "upgraded_bot", label: "Upgraded FutureEval Bot", color: "#34d399" }
+  ];
+
+  function fmt(v, d) {
+    if (v === null || v === undefined || Number.isNaN(v)) return "—";
+    return Number(v).toFixed(d === undefined ? 2 : d);
+  }
+  function fmtSigned(v, d) {
+    if (v === null || v === undefined || Number.isNaN(v)) return "—";
+    const n = Number(v);
+    return (n >= 0 ? "+" : "") + n.toFixed(d === undefined ? 2 : d);
+  }
+  function esc(str) {
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  document.getElementById("meta-subtitle").textContent =
+    DATA.dataset_name + " • " + DATA.counts.total + " Qs (" +
+    DATA.counts.binary + " binary, " + DATA.counts.numeric + " numeric, " +
+    DATA.counts.discrete + " discrete, " + DATA.counts.multiple_choice + " MC) • Generated " + DATA.generated_at;
+  document.getElementById("split-pill").textContent =
+    "Train " + DATA.counts.train + " / Test " + DATA.counts.test;
+  document.getElementById("disclaimer-box").textContent =
+    "Dataset note: " + DATA.disclaimer + " Network block status: " + (DATA.network_blocked ? "HARD-BLOCKED (verified)" : "unverified") + ".";
+
+  function renderKPIs(splitKey) {
+    const s = DATA.summaries[splitKey];
+    const bot = s.upgraded_bot;
+    const raw = s.raw_single;
+    const avg = s.naive_avg;
+    const base = s.base_rate;
+    const cards = [
+      {
+        label: "Overall Baseline Score (Upgraded Bot)",
+        val: fmtSigned(bot.overall_baseline_score, 2),
+        sub: "vs Avg " + fmtSigned(avg.overall_baseline_score, 2) + " (" + fmtSigned(bot.overall_baseline_score - avg.overall_baseline_score, 2) + ") • vs Raw " + fmtSigned(raw.overall_baseline_score, 2),
+        cls: bot.overall_baseline_score >= avg.overall_baseline_score ? "delta-pos" : "delta-neg"
+      },
+      {
+        label: "Binary Brier Score (↓ lower better)",
+        val: fmt(bot.binary_brier, 4),
+        sub: "Raw " + fmt(raw.binary_brier, 4) + " • Avg " + fmt(avg.binary_brier, 4) + " • Base " + fmt(base.binary_brier, 4),
+        cls: ""
+      },
+      {
+        label: "Binary Calibration ECE (↓ lower better)",
+        val: fmt(bot.binary_ece, 4),
+        sub: "Raw " + fmt(raw.binary_ece, 4) + " • Avg " + fmt(avg.binary_ece, 4) + " • Base " + fmt(base.binary_ece, 4),
+        cls: ""
+      },
+      {
+        label: "Numeric + Discrete Log Score (↑)",
+        val: fmtSigned(bot.num_disc_log_score, 2),
+        sub: "90% cov " + fmt((bot.num_disc_cov90 || 0) * 100, 1) + "% (Raw " + fmt((raw.num_disc_cov90 || 0) * 100, 1) + "%) • CRPS " + fmt(bot.num_disc_crps, 4),
+        cls: ""
+      }
+    ];
+    document.getElementById("kpi-grid").innerHTML = cards.map(c =>
+      '<div class="card"><div class="kpi-label">' + esc(c.label) + '</div>' +
+      '<div class="kpi-val ' + c.cls + '">' + esc(c.val) + '</div>' +
+      '<div class="kpi-sub">' + esc(c.sub) + '</div></div>'
+    ).join("");
+  }
+
+  function renderSummaryTable(splitKey) {
+    const s = DATA.summaries[splitKey];
+    const tbody = document.querySelector("#summary-table tbody");
+    tbody.innerHTML = STRATEGIES.map(st => {
+      const m = s[st.key];
+      const cls = st.key === "upgraded_bot" ? ' class="highlight-row"' : "";
+      return '<tr' + cls + '>' +
+        '<td><span class="dot" style="background:' + st.color + ';margin-right:6px;"></span><strong>' + esc(st.label) + '</strong></td>' +
+        '<td class="num">' + fmtSigned(m.binary_baseline_score, 2) + '</td>' +
+        '<td class="num">' + fmt(m.binary_brier, 4) + '</td>' +
+        '<td class="num">' + fmt(m.binary_log_loss, 4) + '</td>' +
+        '<td class="num">' + fmt(m.binary_ece, 4) + '</td>' +
+        '<td class="num">' + fmtSigned(m.num_disc_log_score, 2) + '</td>' +
+        '<td class="num">' + fmt(m.num_disc_crps, 4) + '</td>' +
+        '<td class="num">' + fmt((m.num_disc_cov90 || 0) * 100, 1) + '%</td>' +
+        '<td class="num">' + fmtSigned(m.mc_baseline_score, 2) + '</td>' +
+        '<td class="num">' + fmt(m.mc_brier, 4) + '</td>' +
+        '<td class="num"><strong>' + fmtSigned(m.overall_baseline_score, 2) + '</strong></td>' +
+      '</tr>';
+    }).join("");
+  }
+
+  function renderCalibrationSVG() {
+    const svg = document.getElementById("cal-svg");
+    const padL = 48, padR = 16, padT = 18, padB = 38;
+    const W = 460 - padL - padR, H = 300 - padT - padB;
+    const xOf = v => padL + v * W;
+    const yOf = v => padT + (1 - v) * H;
+    let out = "";
+    for (let i = 0; i <= 5; i++) {
+      const v = i / 5;
+      const gx = xOf(v).toFixed(1), gy = yOf(v).toFixed(1);
+      out += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (padL + W) + '" y2="' + gy + '" stroke="var(--grid)" stroke-width="1"/>';
+      out += '<line x1="' + gx + '" y1="' + padT + '" x2="' + gx + '" y2="' + (padT + H) + '" stroke="var(--grid)" stroke-width="1"/>';
+      out += '<text x="' + (padL - 8) + '" y="' + (parseFloat(gy) + 4) + '" fill="var(--text-muted)" font-size="10" text-anchor="end">' + v.toFixed(1) + '</text>';
+      out += '<text x="' + gx + '" y="' + (padT + H + 16) + '" fill="var(--text-muted)" font-size="10" text-anchor="middle">' + v.toFixed(1) + '</text>';
+    }
+    out += '<line x1="' + xOf(0) + '" y1="' + yOf(0) + '" x2="' + xOf(1) + '" y2="' + yOf(1) + '" stroke="var(--text-muted)" stroke-dasharray="5,4" stroke-width="1.2"/>';
+    out += '<text x="' + (padL + W / 2) + '" y="294" fill="var(--text-muted)" font-size="11" text-anchor="middle">Predicted Probability</text>';
+    out += '<text x="14" y="' + (padT + H / 2) + '" fill="var(--text-muted)" font-size="11" text-anchor="middle" transform="rotate(-90 14 ' + (padT + H / 2) + ')">Observed Rate</text>';
+
+    ["raw_single", "naive_avg", "upgraded_bot"].forEach(key => {
+      const st = STRATEGIES.find(s => s.key === key);
+      const bins = DATA.calibration_curves[key] || [];
+      const pts = bins.filter(b => b.count > 0);
+      if (pts.length > 0) {
+        const d = pts.map((b, i) => (i === 0 ? "M" : "L") + xOf(b.mean_pred).toFixed(1) + "," + yOf(b.obs_rate).toFixed(1)).join(" ");
+        out += '<path d="' + d + '" fill="none" stroke="' + st.color + '" stroke-width="2.2"/>';
+        pts.forEach(b => {
+          const r = Math.min(7, 2.5 + Math.sqrt(b.count));
+          out += '<circle cx="' + xOf(b.mean_pred).toFixed(1) + '" cy="' + yOf(b.obs_rate).toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + st.color + '" opacity="0.9"><title>' + esc(st.label) + ' bin [' + b.bin_low.toFixed(1) + '-' + b.bin_high.toFixed(1) + ']: n=' + b.count + ', pred=' + b.mean_pred.toFixed(2) + ', obs=' + b.obs_rate.toFixed(2) + '</title></circle>';
+        });
+      }
+    });
+    svg.innerHTML = out;
+    document.getElementById("cal-legend").innerHTML =
+      '<span><i class="dot" style="background:var(--text-muted);"></i>Perfect Diagonal</span>' +
+      ["raw_single", "naive_avg", "upgraded_bot"].map(k => {
+        const st = STRATEGIES.find(s => s.key === k);
+        return '<span><i class="dot" style="background:' + st.color + ';"></i>' + esc(st.label) + '</span>';
+      }).join("");
+  }
+
+  function renderSweepSVG(splitKey) {
+    const svg = document.getElementById("sweep-svg");
+    const sweep = DATA.sensitivity_sweep;
+    const ds = sweep.d_values;
+    const alphas = sweep.alpha_values;
+    const colors = { "0.15": "#38bdf8", "0.25": "#34d399", "0.35": "#a78bfa", "0.45": "#fbbf24" };
+    const scores = [];
+    sweep.grid.forEach(r => scores.push(splitKey === "test" ? r.test_binary_baseline : r.train_binary_baseline));
+    const minY = Math.floor(Math.min.apply(null, scores) - 2);
+    const maxY = Math.ceil(Math.max.apply(null, scores) + 2);
+    const padL = 50, padR = 16, padT = 18, padB = 38;
+    const W = 460 - padL - padR, H = 300 - padT - padB;
+    const xOf = idx => padL + (ds.length > 1 ? (idx / (ds.length - 1)) * W : W / 2);
+    const yOf = val => padT + (1 - (val - minY) / Math.max(1e-6, maxY - minY)) * H;
+
+    let out = "";
+    for (let i = 0; i <= 4; i++) {
+      const v = minY + (i / 4) * (maxY - minY);
+      const gy = yOf(v).toFixed(1);
+      out += '<line x1="' + padL + '" y1="' + gy + '" x2="' + (padL + W) + '" y2="' + gy + '" stroke="var(--grid)" stroke-width="1"/>';
+      out += '<text x="' + (padL - 8) + '" y="' + (parseFloat(gy) + 4) + '" fill="var(--text-muted)" font-size="10" text-anchor="end">' + v.toFixed(1) + '</text>';
+    }
+    ds.forEach((d, idx) => {
+      out += '<text x="' + xOf(idx).toFixed(1) + '" y="' + (padT + H + 16) + '" fill="var(--text-muted)" font-size="10" text-anchor="middle">' + d.toFixed(2) + '</text>';
+    });
+    out += '<text x="' + (padL + W / 2) + '" y="294" fill="var(--text-muted)" font-size="11" text-anchor="middle">Extremizing Factor d</text>';
+    out += '<text x="14" y="' + (padT + H / 2) + '" fill="var(--text-muted)" font-size="11" text-anchor="middle" transform="rotate(-90 14 ' + (padT + H / 2) + ')">Binary Baseline Score</text>';
+
+    alphas.forEach(a => {
+      const rows = sweep.grid.filter(r => Math.abs(r.alpha - a) < 1e-6).sort((x, y) => x.d - y.d);
+      const key = a.toFixed(2);
+      const col = colors[key] || "#38bdf8";
+      const dStr = rows.map((r, i) => {
+        const val = splitKey === "test" ? r.test_binary_baseline : r.train_binary_baseline;
+        return (i === 0 ? "M" : "L") + xOf(i).toFixed(1) + "," + yOf(val).toFixed(1);
+      }).join(" ");
+      out += '<path d="' + dStr + '" fill="none" stroke="' + col + '" stroke-width="2.1"/>';
+      rows.forEach((r, i) => {
+        const val = splitKey === "test" ? r.test_binary_baseline : r.train_binary_baseline;
+        out += '<circle cx="' + xOf(i).toFixed(1) + '" cy="' + yOf(val).toFixed(1) + '" r="3.2" fill="' + col + '"><title>d=' + r.d + ', alpha=' + r.alpha + ': ' + val.toFixed(2) + '</title></circle>';
+      });
+    });
+    svg.innerHTML = out;
+    document.getElementById("sweep-legend").innerHTML = alphas.map(a => {
+      const key = a.toFixed(2);
+      return '<span><i class="dot" style="background:' + (colors[key] || "#38bdf8") + ';"></i>α = ' + key + '</span>';
+    }).join("");
+  }
+
+  function renderRegimes() {
+    const tbody = document.querySelector("#regime-table tbody");
+    tbody.innerHTML = (DATA.regimes || []).map(r => {
+      const gRaw = r.upgraded_bot_baseline - r.raw_single_baseline;
+      const gAvg = r.upgraded_bot_baseline - r.naive_avg_baseline;
+      return '<tr>' +
+        '<td><strong>' + esc(r.label) + '</strong><div style="font-size:11.5px;color:var(--text-muted);">' + esc(r.description) + '</div></td>' +
+        '<td class="num">' + fmtSigned(r.raw_single_baseline, 2) + '</td>' +
+        '<td class="num">' + fmtSigned(r.naive_avg_baseline, 2) + '</td>' +
+        '<td class="num"><strong>' + fmtSigned(r.upgraded_bot_baseline, 2) + '</strong></td>' +
+        '<td class="num ' + (gRaw >= 0 ? "delta-pos" : "delta-neg") + '">' + fmtSigned(gRaw, 2) + '</td>' +
+        '<td class="num ' + (gAvg >= 0 ? "delta-pos" : "delta-neg") + '">' + fmtSigned(gAvg, 2) + '</td>' +
+      '</tr>';
+    }).join("");
+  }
+
+  const domains = Array.from(new Set(DATA.per_question.map(q => q.domain))).sort();
+  const domainSel = document.getElementById("domain-filter");
+  domains.forEach(d => {
+    const opt = document.createElement("option");
+    opt.value = d;
+    opt.textContent = d.charAt(0).toUpperCase() + d.slice(1);
+    domainSel.appendChild(opt);
+  });
+
+  function renderExplorer() {
+    const qText = document.getElementById("search-input").value.trim().toLowerCase();
+    const qType = document.getElementById("type-filter").value;
+    const dom = domainSel.value;
+    const spl = document.getElementById("split-filter").value;
+    const sortBy = document.getElementById("sort-select").value;
+
+    let rows = DATA.per_question.filter(q => {
+      if (qType !== "all" && q.type !== qType) return false;
+      if (dom !== "all" && q.domain !== dom) return false;
+      if (spl !== "all" && q.split !== spl) return false;
+      if (qText && !(String(q.id).includes(qText) || q.title.toLowerCase().includes(qText) || q.domain.toLowerCase().includes(qText))) return false;
+      return true;
+    });
+
+    rows.sort((a, b) => {
+      const ga = a.scores.upgraded_bot - a.scores.naive_avg;
+      const gb = b.scores.upgraded_bot - b.scores.naive_avg;
+      if (sortBy === "gain_desc") return gb - ga;
+      if (sortBy === "gain_asc") return ga - gb;
+      if (sortBy === "bot_score_desc") return b.scores.upgraded_bot - a.scores.upgraded_bot;
+      return a.id - b.id;
+    });
+
+    document.getElementById("explorer-count").textContent = rows.length + " / " + DATA.per_question.length + " shown";
+    document.querySelector("#explorer-table tbody").innerHTML = rows.map(q => {
+      const delta = q.scores.upgraded_bot - q.scores.naive_avg;
+      return '<tr>' +
+        '<td class="num">' + q.id + '</td>' +
+        '<td><span class="tag ' + esc(q.type) + '">' + esc(q.type) + '</span></td>' +
+        '<td>' + esc(q.domain) + '</td>' +
+        '<td>' + esc(q.split) + '</td>' +
+        '<td>' + esc(q.title) + '</td>' +
+        '<td class="num">' + esc(q.outcome_label) + '</td>' +
+        '<td class="num">' + fmtSigned(q.scores.base_rate, 2) + '</td>' +
+        '<td class="num">' + fmtSigned(q.scores.raw_single, 2) + '</td>' +
+        '<td class="num">' + fmtSigned(q.scores.naive_avg, 2) + '</td>' +
+        '<td class="num"><strong>' + fmtSigned(q.scores.upgraded_bot, 2) + '</strong></td>' +
+        '<td class="num ' + (delta >= 0 ? "delta-pos" : "delta-neg") + '">' + fmtSigned(delta, 2) + '</td>' +
+      '</tr>';
+    }).join("");
+  }
+
+  document.querySelectorAll("#split-tabs .tab").forEach(btn => {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll("#split-tabs .tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const spl = btn.getAttribute("data-split");
+      renderKPIs(spl);
+      renderSummaryTable(spl);
+    });
+  });
+
+  document.querySelectorAll("#sweep-tabs .tab").forEach(btn => {
+    btn.addEventListener("click", function() {
+      document.querySelectorAll("#sweep-tabs .tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderSweepSVG(btn.getAttribute("data-sweep-split"));
+    });
+  });
+
+  ["search-input", "type-filter", "domain-filter", "split-filter", "sort-select"].forEach(id => {
+    document.getElementById(id).addEventListener("input", renderExplorer);
+    document.getElementById(id).addEventListener("change", renderExplorer);
+  });
+
+  renderKPIs("all");
+  renderSummaryTable("all");
+  renderCalibrationSVG();
+  renderSweepSVG("test");
+  renderRegimes();
+  renderExplorer();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,316 @@
+{
+  "verified_at_utc": "2026-12-26T19:45:00Z",
+  "verified_local_date": "2026-12-27",
+  "upstream_repo": {
+    "url": "https://github.com/Metaculus/metac-bot-template",
+    "local_path": "work/metaculus-futureeval-bot/.upstream_template",
+    "head_commit": "62ed3326e45fef6f291e63d453ab21d5d713c5a2",
+    "head_commit_date": "2026-12-23T14:23:20-07:00",
+    "head_commit_message": "Add a suggested spec for building an agentic forecasting bot (#140)",
+    "template_class": "SpringTemplateBot2027",
+    "notes": "Identical to FallTemplateBot2026. Upstream includes main.py (forecasting-tools), main_with_no_framework.py (minimal reference), bot_helpers.py, docs/agentic_bot_spec.md, integrations/keenable_searcher.py."
+  },
+  "runtime_and_dependencies": {
+    "requires_python": ">=3.11,<3.14",
+    "python_3_14_note": "Unsupported upstream because forecasting-tools relies on nest_asyncio, which breaks on Python 3.14.",
+    "uv_lock_versions": {
+      "forecasting-tools": "0.3.8",
+      "forecasting-tools_spec": ">=0.2.90,<0.4.0",
+      "asknews": "0.13.56",
+      "openai": "2.54.0",
+      "numpy_py_lt_3_12": "2.4.6",
+      "numpy_py_gte_3_12": "2.5.4",
+      "requests": "2.34.2",
+      "python-dotenv": "1.2.4",
+      "python-decouple": "3.8",
+      "tiktoken": "0.14.0",
+      "metaculus-bot-review": "0.1.2",
+      "lightningrod-ai_spec": ">=0.1.14,<0.2"
+    },
+    "upstream_github_actions": {
+      "run_bot_on_tournament_cron": "7,27,47 * * * *",
+      "run_bot_on_metaculus_cup_cron": "0 0 */2 * *",
+      "review_bot_cron": "0 6 * * 1",
+      "python_version": "3.11",
+      "uv_version": "0.13.1",
+      "concurrency": {
+        "group": "${{ github.workflow }}",
+        "cancel-in-progress": false
+      },
+      "question_open_window_hours": 3,
+      "max_concurrent_open_typical": "5 or fewer (rarely up to ~10)"
+    }
+  },
+  "metaculus_api": {
+    "base_url": "https://www.metaculus.com/api",
+    "auth_header": "Authorization: Token <METACULUS_TOKEN>",
+    "endpoints": {
+      "get_tournament": {
+        "method": "GET",
+        "path": "/projects/tournaments/{slug_or_id}/",
+        "auth_required": false,
+        "verified_status": 200
+      },
+      "list_posts": {
+        "method": "GET",
+        "path": "/posts/",
+        "query_params": {
+          "limit": 50,
+          "offset": 0,
+          "order_by": "-hotness",
+          "forecast_type": "binary,multiple_choice,numeric,discrete",
+          "forecast_type_optional_extra": "date",
+          "tournaments": ["<tournament_id_or_slug>"],
+          "statuses": "open",
+          "include_description": "true"
+        },
+        "pagination": "Uses next (bool/url) and offset; API returned count=null in live unauthenticated probe."
+      },
+      "get_post_details": {
+        "method": "GET",
+        "path": "/posts/{post_id}/",
+        "dedup_check": "post_details['question']['my_forecasts']['latest']['forecast_values'] is not None"
+      },
+      "submit_forecast": {
+        "method": "POST",
+        "path": "/questions/forecast/",
+        "body_is_json_array": true,
+        "body_schema": [
+          {
+            "question": "<question_id: int (NOT post_id)>",
+            "source": "api",
+            "probability_yes": "<float | null>",
+            "probability_yes_per_category": "<dict[str, float] | null>",
+            "continuous_cdf": "<list[float] | null>"
+          }
+        ]
+      },
+      "create_comment": {
+        "method": "POST",
+        "path": "/comments/create/",
+        "mandatory_for_prizes": true,
+        "body_schema": {
+          "text": "<comment_markdown: str>",
+          "parent": null,
+          "included_forecast": true,
+          "is_private": true,
+          "on_post": "<post_id: int (NOT question_id)>"
+        },
+        "archival_note": "As of Sep 2026, private bot comments >30 days old and >500 chars are archived; list returns first 200 chars; full text at GET /api/comments/{id}/ (8 calls per 10s)."
+      },
+      "list_comments": {
+        "method": "GET",
+        "path": "/comments/",
+        "note": "Requires author=<user_id> and/or author_is_staff=true (treated as OR, not AND)."
+      }
+    },
+    "leaderboard_api_probe": {
+      "tested_404_paths": [
+        "/api/projects/33022/leaderboard/",
+        "/api/projects/33121/leaderboard/"
+      ],
+      "note": "Returned HTTP 404; official Summer 2026 results retrieved from notebook post 46787 instead."
+    }
+  },
+  "question_types_and_cdf_spec": {
+    "binary": {
+      "payload_field": "probability_yes",
+      "api_hard_bounds": [0.001, 0.999],
+      "upstream_template_clamp": [0.01, 0.99],
+      "note": "Other two payload fields must be null."
+    },
+    "multiple_choice": {
+      "payload_field": "probability_yes_per_category",
+      "format": "dict mapping exact question.options label -> float",
+      "upstream_template_clamp": [0.01, 0.99],
+      "sum_constraint": "1.0 (adjust last element for float rounding error)",
+      "note": "Other two payload fields must be null."
+    },
+    "numeric": {
+      "payload_field": "continuous_cdf",
+      "default_cdf_size": 201,
+      "default_inbound_outcome_count": 200,
+      "scaling_fields": ["range_min", "range_max", "nominal_min", "nominal_max", "zero_point", "open_lower_bound", "open_upper_bound", "inbound_outcome_count", "continuous_range"],
+      "log_scale": "Activated when zero_point is not None; requires range_min > zero_point and all percentile values >= zero_point.",
+      "open_closed_standardization": {
+        "both_open": "0.988 * rescaled_F + 0.01 * loc + 0.001",
+        "lower_open_only": "0.989 * rescaled_F + 0.01 * loc + 0.001",
+        "upper_open_only": "0.989 * rescaled_F + 0.01 * loc",
+        "both_closed": "0.99 * rescaled_F + 0.01 * loc"
+      },
+      "min_open_bound_tail_mass": 0.001,
+      "min_step_between_consecutive_points": 5e-05,
+      "max_pmf_step_formula": "0.2 * (200 / (cdf_size - 1))",
+      "max_pmf_step_with_wiggle_room_201": 0.19,
+      "rounding_decimals": 10,
+      "note": "Docstring in _standardize_cdf mistakenly says 0.0005; validator _check_percentile_spacing enforces 5e-05 (matching 0.01/200 for 201-pt CDF)."
+    },
+    "discrete": {
+      "payload_field": "continuous_cdf",
+      "cdf_size_formula": "scaling.inbound_outcome_count + 1",
+      "live_example_post_47238": {
+        "question_id": 47484,
+        "range_min": -0.5,
+        "range_max": 15.5,
+        "nominal_min": 0,
+        "nominal_max": 15,
+        "inbound_outcome_count": 16,
+        "expected_cdf_length": 17,
+        "open_lower_bound": false,
+        "open_upper_bound": false
+      }
+    },
+    "date": {
+      "payload_field": "continuous_cdf",
+      "default_cdf_size": 201,
+      "value_encoding": "Unix epoch seconds (datetime.timestamp()) before CDF mapping; note upstream list_posts_from_tournament omits 'date' from default forecast_type filter."
+    }
+  },
+  "scoring_formulas": {
+    "tournament_metric": "spot_peer_tournament (average/sum of spot peer scores at close, log-based proper score)",
+    "binary_baseline_score": "100 * ln(2 * p_outcome) / ln(2) = 100 * (log2(p_outcome) + 1)",
+    "continuous_baseline_score": "100 * ln(pmf[resolution_bucket] / baseline) / 2, where baseline=0.05 for open-bound outside buckets else (1 - 0.05 * open_bounds_count) / (len(pmf) - 2)",
+    "peer_score": "log_score_user - mean(log_scores_of_all_other_peers), scaled x100; average across peers = 0",
+    "prize_take_formula": "take = max(total_peer_score, 0)^2; prize_share = take / sum(all_takes); minimum payout threshold $50 (for tournaments ending after 2025-06-01)"
+  },
+  "tournaments_live": {
+    "spring_futureeval_2027": {
+      "id": 33232,
+      "slug": "spring-futureeval-2027",
+      "url": "https://www.metaculus.com/tournament/spring-futureeval-2027/",
+      "prize_pool_usd": 50000.0,
+      "start_date": "2027-01-25T00:00:00Z",
+      "close_date": "2027-07-15T00:00:00Z",
+      "forecasting_end_date_current_api": "2027-01-25T05:59:00Z",
+      "questions_count_as_of_2026_12_27": 1,
+      "practice_post_id": 47325,
+      "forecasters_count_as_of_2026_12_27": 133,
+      "score_type": "spot_peer_tournament",
+      "expected_questions": "300-350 (~4-month season)"
+    },
+    "fall_futureeval_2026": {
+      "id": 33121,
+      "slug": "fall-futureeval-2026",
+      "url": "https://www.metaculus.com/tournament/fall-futureeval-2026/",
+      "prize_pool_usd": 50000.0,
+      "start_date": "2026-09-28T00:00:00Z",
+      "forecasting_end_date": "2027-01-06T00:00:00Z",
+      "close_date": "2027-03-05T00:00:00Z",
+      "questions_count": 306,
+      "forecasters_count_as_of_2026_12_27": 1533,
+      "score_type": "spot_peer_tournament"
+    },
+    "summer_futureeval_2026": {
+      "id": 33022,
+      "slug": "summer-futureeval-2026",
+      "url": "https://www.metaculus.com/tournament/summer-futureeval-2026/",
+      "prize_pool_usd": 50000.0,
+      "start_date": "2026-05-18T00:00:00Z",
+      "forecasting_end_date": "2026-09-06T00:00:00Z",
+      "close_date": "2026-11-05T00:00:00Z",
+      "questions_count": 326,
+      "api_forecasters_count": 342,
+      "scored_bots_total": 282,
+      "non_metaculus_bots": 201,
+      "paid_winners_count": 32,
+      "score_type": "spot_peer_tournament"
+    },
+    "minibench_active": {
+      "id": 33234,
+      "slug": "minibench",
+      "url": "https://www.metaculus.com/tournament/minibench/",
+      "homepage": "https://www.metaculus.com/aib/minibench/",
+      "prize_pool_usd": 1000.0,
+      "start_date": "2026-12-28T00:00:00Z",
+      "forecasting_end_date": "2026-12-29T20:20:53Z",
+      "close_date": "2027-01-15T00:00:00Z",
+      "questions_count": 60,
+      "cadence": "Bi-weekly (new round Mondays every 2 weeks); prizes bundled & paid 3x/year with primary seasonal tournament",
+      "score_type": "spot_peer_tournament"
+    },
+    "bot_testing_area": {
+      "id": 32977,
+      "slug": "bot-testing-area",
+      "url": "https://www.metaculus.com/tournament/bot-testing-area/",
+      "questions_count": 10,
+      "prize_pool_usd": null
+    },
+    "legacy_ids": {
+      "SPRING_2026_AI_BENCHMARKING_ID": "spring-aib-2026",
+      "FALL_2025_AI_BENCHMARKING_ID": "fall-aib-2025",
+      "Q1_2025_AI_BENCHMARKING_ID": 32627,
+      "Q4_2024_AI_BENCHMARKING_ID": 32506,
+      "ACX_2025_TOURNAMENT_ID": 32564,
+      "AI_2027_TOURNAMENT_ID": "ai-2027"
+    }
+  },
+  "llm_proxy_credits_and_search": {
+    "metaculus_llm_proxy_status": "DEPRECATED / NO LONGER AVAILABLE (confirmed verbatim in bot_helpers.py)",
+    "donated_credits_channel": "OpenRouter API key issued by Metaculus (supports OpenAI, Anthropic, Google only; no Exa plugin coverage)",
+    "donated_credits_eligibility_spring_2027": "Non-commercial bot makers who place in TOP 5% of a MiniBench this season OR TOP 5% of previous FutureEval Bot Tournament, while seasonal budget remains. No guaranteed upfront credits for brand-new bots.",
+    "participation_and_credits_form_url": "https://forms.gle/aQdYMq9Pisrf1v7d8",
+    "participation_form_mandatory": true,
+    "openrouter_balance_check_url": "https://openrouter.ai/docs/api/api-reference/api-keys/get-current-api-key",
+    "asknews_free_pro": {
+      "slots_per_window": 75,
+      "allocation": "First-come, first-served (4 months Pro access)",
+      "spring_2027_window": "2027-01-01 to 2027-01-14",
+      "email_to": "metaculus@asknews.app",
+      "required_items": ["Metaculus bot name", "AskNews account email", "LinkedIn profile with verified identity badge"],
+      "signup_url": "https://my.asknews.app",
+      "api_keys_url": "https://my.asknews.app/en/settings/api-credentials"
+    },
+    "keenable_keyless_search": {
+      "public_url": "https://api.keenable.ai/v1/search/public",
+      "keyed_url": "https://api.keenable.ai/v1/search",
+      "key_header": "X-API-Key",
+      "title_header": "X-Keenable-Title",
+      "limits": "1,000 req/hr shared IP keyless; 100,000 req/mo free with key",
+      "docs_url": "https://docs.keenable.ai/rate-limits"
+    },
+    "bot_settings_url": "https://www.metaculus.com/accounts/settings/bots/",
+    "resources_notebook_url": "https://www.metaculus.com/notebooks/38928/ai-benchmark-resources/",
+    "summer_2026_results_url": "https://www.metaculus.com/notebooks/46787/futureeval-summer-2026-results/",
+    "summer_2026_survey_url": "https://www.metaculus.com/notebooks/46788/summer-2026-futureeval-bot-maker-survey-results/",
+    "spring_2026_survey_url": "https://www.metaculus.com/notebooks/45382/bot-survey-spring-2026/"
+  },
+  "payout_and_eligibility": {
+    "provider": "Ramp (bank transfer only; no crypto/Tremendous)",
+    "ramp_docs_url": "https://support.ramp.com/international-transfers-on-ramp-bill-pay",
+    "thailand_supported": true,
+    "thailand_currencies": ["THB (local FX transfer)", "USD (SWIFT wire)"],
+    "thailand_sanctions_status": "Not OFAC-sanctioned; eligible subject to Ramp KYC onboarding and W-8BEN",
+    "us_citizen_spouse_status": "Eligible individually (IRS W-9, 1099 threshold), BUT team/collaboration shares ONE prize-eligible bot max across both people",
+    "payout_cadence": "3x per year (MiniBench bundled with primary seasonal tournament)",
+    "estimated_lag_after_resolution": "2-11+ weeks (surveys 0-2w, fill 0-4w, inspections 0-2w, batch Ramp wire 0-3w); Spring 2027 closes 2027-07-15 -> cash roughly Sep-Nov 2027",
+    "minimum_payout_usd": 50
+  },
+  "empirical_benchmarks_summer_2026": {
+    "field_median_avg_spot_peer_121_bots_half_plus": -0.39,
+    "field_min_avg_spot_peer": -31.29,
+    "uniform_50pct_baseline_avg_spot_peer": -13.91,
+    "top_10_range_avg_spot_peer": [14.08, 18.70],
+    "top_bots": [
+      {"rank": 1, "name": "laertes", "sum": 5803.4, "avg": 17.91, "questions": 324, "type": "hobbyist"},
+      {"rank": 2, "name": "futuresearch", "sum": 5783.7, "avg": 17.80, "questions": 325, "type": "commercial"},
+      {"rank": 3, "name": "preseen", "sum": 5551.3, "avg": 17.13, "questions": 324},
+      {"rank": 24, "name": "metac-claude-opus-4-8-high+asknews", "avg": 10.74, "ci_95": [6.92, 14.56], "type": "same-prompt Metac Bot (top 9%)"}
+    ],
+    "survey_feature_correlations_n45_46": {
+      "frontier_supporting_models_r": 0.54,
+      "higher_cost_per_question_r": 0.51,
+      "web_scraping_r": 0.43,
+      "missed_questions_penalty_r": -0.40,
+      "frontier_final_model_r": 0.37,
+      "multi_model_ensemble_r": 0.33,
+      "total_dev_hours_r": 0.33,
+      "openai_web_search_r": 0.28,
+      "cross_ref_prediction_markets_r": 0.27,
+      "extremizing_r": -0.26,
+      "exa_r": -0.22,
+      "perplexity_r": -0.11,
+      "asknews_alone_r": 0.08,
+      "llm_self_critique_red_team_r": -0.04
+    }
+  }
+}

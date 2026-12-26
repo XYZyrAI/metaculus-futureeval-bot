@@ -1,0 +1,4 @@
+# Runtime core uses Python 3.11+ standard library only (0 required third-party packages).
+# Optional developer tools for CI / local linting:
+# pytest>=8.0,<9
+# ruff>=0.6,<1

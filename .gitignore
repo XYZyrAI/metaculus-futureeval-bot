@@ -1,0 +1,34 @@
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+
+# Read-only upstream reference clone (never commit)
+.upstream_template/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.coverage
+
+# Runtime state, caches, and logs (may contain run metadata/draft reasoning)
+state/
+logs/
+*.jsonl
+*.log
+*.tmp
+*.bak
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

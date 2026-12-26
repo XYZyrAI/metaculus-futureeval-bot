@@ -1,0 +1,42 @@
+name: Offline CI Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OFFLINE_MODE: "true"
+      DRY_RUN: "true"
+      ENABLE_LIVE_SUBMIT: "false"
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install package and dev tools
+        run: python -m pip install -e ".[dev]"
+
+      - name: Bytecode compile check
+        run: python -m compileall -q src
+
+      - name: Lint with ruff
+        run: ruff check src tests
+
+      - name: Run offline tests
+        run: pytest -v
+
+      - name: CLI offline dry-run smoke test
+        run: python -m futureeval_bot --offline --dry-run --state-file /tmp/ci_state.json --audit-log /tmp/ci_audit.jsonl --output-json /tmp/ci_out.json

@@ -1,0 +1,111 @@
+name: Run FutureEval Bot
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run safely in offline dry-run mode (recommended for first verification)"
+        required: false
+        default: true
+        type: boolean
+      tournament_id:
+        description: "Override Metaculus tournament ID/slug (e.g., bot-testing-area, minibench, 33232)"
+        required: false
+        default: ""
+        type: string
+  schedule:
+    # Offset off top-of-hour (matches upstream Metaculus template).
+    # NOTE: GitHub Actions cron may be delayed/skipped under load; server-side
+    # SKIP_ALREADY_FORECASTED is the authoritative dedup source of truth.
+    - cron: "7,27,47 * * * *"
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install package (editable, zero heavy runtime deps)
+        run: python -m pip install --no-deps -e .
+
+      - name: Restore cached bot state
+        uses: actions/cache@v4
+        with:
+          path: state/
+          key: futureeval-state-${{ github.run_id }}
+          restore-keys: |
+            futureeval-state-
+
+      - name: Run FutureEval forecasting bot
+        env:
+          # Secrets injected strictly via GitHub Actions Secrets (never printed)
+          METACULUS_TOKEN: ${{ secrets.METACULUS_TOKEN }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LLM_PROXY_BASE_URL: ${{ vars.LLM_PROXY_BASE_URL }}
+          LLM_PROXY_API_KEY: ${{ secrets.LLM_PROXY_API_KEY }}
+          ASKNEWS_API_KEY: ${{ secrets.ASKNEWS_API_KEY }}
+          ASKNEWS_CLIENT_ID: ${{ secrets.ASKNEWS_CLIENT_ID }}
+          ASKNEWS_SECRET: ${{ secrets.ASKNEWS_SECRET }}
+          EXA_API_KEY: ${{ secrets.EXA_API_KEY }}
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          # Non-secret repo variables with safe defaults
+          TOURNAMENT_ID: ${{ inputs.tournament_id || vars.TOURNAMENT_ID || 'bot-testing-area' }}
+          ENABLE_LIVE_SUBMIT: ${{ vars.ENABLE_LIVE_SUBMIT || 'false' }}
+          ENSEMBLE_MODELS: ${{ vars.ENSEMBLE_MODELS || '' }}
+          ENABLE_POST_COMMENT: ${{ vars.ENABLE_POST_COMMENT || 'true' }}
+          COMMENT_IS_PRIVATE: ${{ vars.COMMENT_IS_PRIVATE || 'true' }}
+          SKIP_ALREADY_FORECASTED: ${{ vars.SKIP_ALREADY_FORECASTED || 'true' }}
+          REFORECAST_HOURS: ${{ vars.REFORECAST_HOURS || '168' }}
+          MAX_QUESTIONS_PER_RUN: ${{ vars.MAX_QUESTIONS_PER_RUN || '25' }}
+          MAX_SPEND_USD_PER_RUN: ${{ vars.MAX_SPEND_USD_PER_RUN || '0.50' }}
+          BOT_USER_AGENT: ${{ vars.BOT_USER_AGENT || 'XYZyrAI-FutureEvalBot/0.1 (+https://github.com/XYZyrAI/metaculus-futureeval-bot)' }}
+          STATE_FILE: state/bot_state.json
+          AUDIT_LOG_FILE: logs/audit.jsonl
+        run: |
+          # Safety gate: stays OFFLINE + DRY_RUN unless [YOU] explicitly set
+          # repository variable ENABLE_LIVE_SUBMIT=true AND dry_run != true.
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
+            export OFFLINE_MODE=true
+            export DRY_RUN=true
+            FLAGS="--offline --dry-run"
+          elif [ "${ENABLE_LIVE_SUBMIT}" = "true" ]; then
+            export OFFLINE_MODE=false
+            export DRY_RUN=false
+            FLAGS="--online"
+          else
+            export OFFLINE_MODE=true
+            export DRY_RUN=true
+            FLAGS="--offline --dry-run"
+          fi
+          python -m futureeval_bot --tournament "${TOURNAMENT_ID}" $FLAGS --output-json logs/last_run_summary.json
+
+      - name: Upload redacted run artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: futureeval-run-${{ github.run_id }}
+          retention-days: 14
+          path: |
+            state/bot_state.json
+            logs/audit.jsonl
+            logs/last_run_summary.json
+          if-no-files-found: ignore
