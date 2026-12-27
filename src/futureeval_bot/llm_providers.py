@@ -83,7 +83,7 @@ class LLMResponse:
 class LLMProvider(Protocol):
     model_name: str
 
-    def complete(self, prompt: str, *, max_tokens: int = 1200, temperature: float = 0.3) -> LLMResponse:
+    def complete(self, prompt: str, *, max_tokens: int = 2400, temperature: float = 0.3) -> LLMResponse:
         ...
 
 
@@ -149,7 +149,7 @@ class OpenAICompatibleProvider:
         self._post = post_fn or (lambda u, h, b, t: _default_post(self.config, u, h, b, t))
         self._sleep = sleep_fn
 
-    def complete(self, prompt: str, *, max_tokens: int = 1200, temperature: float = 0.3) -> LLMResponse:
+    def complete(self, prompt: str, *, max_tokens: int = 2400, temperature: float = 0.3) -> LLMResponse:
         url = f"{self.base_url}/chat/completions"
         self.config.assert_online_allowed(url)
         est_in = max(100, len(prompt) // 4)
@@ -182,7 +182,10 @@ class OpenAICompatibleProvider:
             raise RuntimeError(f"LLM HTTP {status} for {self.model_name}: {self.config.redact(text[:300])}")
         data = json.loads(text)
         choice = (data.get("choices") or [{}])[0]
-        content = ((choice.get("message") or {}).get("content")) or ""
+        msg = choice.get("message") or {}
+        content = str(msg.get("content") or "").strip()
+        if not content:
+            content = str(msg.get("reasoning") or msg.get("reasoning_content") or "").strip()
         usage = data.get("usage") or {}
         in_tok = int(usage.get("prompt_tokens") or est_in)
         out_tok = int(usage.get("completion_tokens") or max(1, len(content) // 4))
@@ -217,7 +220,7 @@ class AnthropicProvider:
         self._post = post_fn or (lambda u, h, b, t: _default_post(self.config, u, h, b, t))
         self._sleep = sleep_fn
 
-    def complete(self, prompt: str, *, max_tokens: int = 1200, temperature: float = 0.3) -> LLMResponse:
+    def complete(self, prompt: str, *, max_tokens: int = 2400, temperature: float = 0.3) -> LLMResponse:
         url = "https://api.anthropic.com/v1/messages"
         self.config.assert_online_allowed(url)
         est_in = max(100, len(prompt) // 4)
@@ -278,7 +281,7 @@ class GeminiProvider:
         self._post = post_fn or (lambda u, h, b, t: _default_post(self.config, u, h, b, t))
         self._sleep = sleep_fn
 
-    def complete(self, prompt: str, *, max_tokens: int = 1200, temperature: float = 0.3) -> LLMResponse:
+    def complete(self, prompt: str, *, max_tokens: int = 2400, temperature: float = 0.3) -> LLMResponse:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model_name}:generateContent"
         self.config.assert_online_allowed(url)
         est_in = max(100, len(prompt) // 4)
@@ -324,7 +327,7 @@ class MockLLMProvider:
         self.model_name = model_name
         self.bias_logit = bias_logit
 
-    def complete(self, prompt: str, *, max_tokens: int = 1200, temperature: float = 0.3) -> LLMResponse:
+    def complete(self, prompt: str, *, max_tokens: int = 2400, temperature: float = 0.3) -> LLMResponse:
         digest = hashlib.sha256(f"{self.model_name}:{prompt[:400]}".encode("utf-8")).digest()
         u = int.from_bytes(digest[:4], "big") / float(2**32)
 
@@ -625,21 +628,31 @@ def parse_numeric_response(text: str) -> tuple[dict[float, float], float, str, t
     """Return `(percentiles_dict, confidence, summary, warnings)` or raise `ValueError`."""
     warnings: list[str] = []
     obj = extract_json_object(text)
-    if obj is not None and isinstance(obj.get("percentiles"), dict):
-        parsed: dict[float, float] = {}
-        for k, v in obj["percentiles"].items():
-            try:
-                kf = float(str(k).strip().lstrip("pP").rstrip("%"))
-                vf = float(str(v).replace(",", "").strip())
-                if math.isfinite(kf) and math.isfinite(vf):
-                    parsed[kf] = vf
-            except ValueError:
-                continue
-        if len(parsed) >= 2:
-            conf = _coerce_probability(obj.get("confidence")) or 0.5
-            summary = str(obj.get("reasoning_summary") or "").strip()
-            return parsed, conf, summary, tuple(warnings)
-        warnings.append("json_percentiles_insufficient")
+    if obj is not None:
+        raw_pct = obj.get("percentiles") if isinstance(obj.get("percentiles"), dict) else obj
+        if isinstance(raw_pct, dict):
+            parsed: dict[float, float] = {}
+            for k, v in raw_pct.items():
+                k_clean = str(k).strip().lstrip("pP").rstrip("%")
+                if not re.fullmatch(r"\d{1,2}(?:\.\d+)?", k_clean):
+                    continue
+                try:
+                    kf = float(k_clean)
+                    if not (0.0 < kf < 100.0):
+                        continue
+                    num_m = re.search(r"[-+]?\d+(?:,\d{3})*(?:\.\d+)?", str(v))
+                    if not num_m:
+                        continue
+                    vf = float(num_m.group(0).replace(",", ""))
+                    if math.isfinite(kf) and math.isfinite(vf):
+                        parsed[kf] = vf
+                except ValueError:
+                    continue
+            if len(parsed) >= 2:
+                conf = _coerce_probability(obj.get("confidence")) or 0.5
+                summary = str(obj.get("reasoning_summary") or "").strip()
+                return parsed, conf, summary, tuple(warnings)
+            warnings.append("json_percentiles_insufficient")
 
     # Regex fallback matching `Percentile 10: 42.5` or `P50: -12.3`
     parsed_rx: dict[float, float] = {}

@@ -33,6 +33,7 @@ from futureeval_bot.distributions import (  # noqa: E402
 from futureeval_bot.ensemble import EnsembleForecaster  # noqa: E402
 from futureeval_bot.llm_providers import (  # noqa: E402
     LLMResponse,
+    OpenAICompatibleProvider,
     SpendGuard,
     estimate_cost_usd,
     execute_with_retry,
@@ -378,6 +379,54 @@ class TestEndToEndCLISmoke(unittest.TestCase):
         self.assertEqual(estimate_cost_usd("openrouter/free", 10000, 2000), 0.0)
         self.assertEqual(estimate_cost_usd("z-ai/glm-5.3:free", 10000, 2000), 0.0)
         self.assertGreater(estimate_cost_usd("openai/gpt-4.1", 10000, 2000), 0.0)
+
+    def test_openai_compat_reasoning_fallback(self) -> None:
+        cfg = BotConfig(offline_mode=False, dry_run=True)
+        guard = SpendGuard(0.05)
+
+        def fake_post(url: str, headers: dict[str, str], body: bytes, timeout: float) -> tuple[int, str]:
+            payload = {
+                "choices": [
+                    {
+                        "message": {
+                            "content": "",
+                            "reasoning": '{"percentiles": {"10": 3, "50": 8, "90": 13}, "confidence": 0.6}',
+                        }
+                    }
+                ],
+                "usage": {"prompt_tokens": 200, "completion_tokens": 100},
+            }
+            return 200, json.dumps(payload)
+
+        prov = OpenAICompatibleProvider(
+            config=cfg,
+            base_url="https://openrouter.ai/api/v1",
+            api_key="test-key",
+            model_name="openrouter/free",
+            spend_guard=guard,
+            post_fn=fake_post,
+        )
+        resp = prov.complete("test prompt")
+        pcts, conf, _, _ = parse_numeric_response(resp.text)
+        self.assertEqual(pcts[10.0], 3.0)
+        self.assertEqual(pcts[50.0], 8.0)
+        self.assertEqual(pcts[90.0], 13.0)
+        self.assertAlmostEqual(conf, 0.6)
+        self.assertEqual(resp.cost_usd, 0.0)
+
+    def test_parse_numeric_units_and_top_level_keys(self) -> None:
+        raw_units = '{"percentiles": {"p10": "4 members", "p50": "8 members", "p90": "$1,200.5"}, "confidence": 0.7}'
+        pcts, conf, _, _ = parse_numeric_response(raw_units)
+        self.assertEqual(pcts[10.0], 4.0)
+        self.assertEqual(pcts[50.0], 8.0)
+        self.assertEqual(pcts[90.0], 1200.5)
+        self.assertAlmostEqual(conf, 0.7)
+
+        raw_top = '{"10": 2, "50": 6, "90": 11, "confidence": 0.5}'
+        pcts_top, _, _, _ = parse_numeric_response(raw_top)
+        self.assertEqual(pcts_top[10.0], 2.0)
+        self.assertEqual(pcts_top[50.0], 6.0)
+        self.assertEqual(pcts_top[90.0], 11.0)
 
 
 if __name__ == "__main__":
