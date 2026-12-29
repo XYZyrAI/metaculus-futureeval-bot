@@ -428,6 +428,72 @@ class TestEndToEndCLISmoke(unittest.TestCase):
         self.assertEqual(pcts_top[50.0], 6.0)
         self.assertEqual(pcts_top[90.0], 11.0)
 
+    def test_fallback_mode_single_call_and_failover(self) -> None:
+        calls: list[str] = []
+
+        class _CountingLLM:
+            def __init__(self, model_name: str, fail_msg: str | None = None) -> None:
+                self.model_name = model_name
+                self.fail_msg = fail_msg
+
+            def complete(self, prompt: str, *, max_tokens: int = 2400, temperature: float = 0.3) -> LLMResponse:
+                calls.append(self.model_name)
+                if self.fail_msg:
+                    raise RuntimeError(self.fail_msg)
+                return LLMResponse(text='{"probability": 0.62, "base_rate": 0.50, "confidence": 0.7}', model=self.model_name)
+
+        q = default_offline_questions()[0]
+        # 1) First provider succeeds -> stops after 1 call
+        fc1 = EnsembleForecaster([_CountingLLM("p1"), _CountingLLM("p2"), _CountingLLM("p3")], mode="fallback")
+        res1 = fc1.forecast(q)
+        self.assertEqual(calls, ["p1"])
+        self.assertEqual(len(res1.model_forecasts), 1)
+
+        # 2) First provider 429s -> fails over to p2 and stops before p3
+        calls.clear()
+        fc2 = EnsembleForecaster(
+            [_CountingLLM("p1", "HTTP 429"), _CountingLLM("p2"), _CountingLLM("p3")],
+            mode="fallback",
+        )
+        res2 = fc2.forecast(q)
+        self.assertEqual(calls, ["p1", "p2"])
+        self.assertEqual(len(res2.model_forecasts), 1)
+        self.assertEqual(res2.model_forecasts[0].model_name, "p2")
+
+    def test_retry_stops_on_free_daily_quota_429(self) -> None:
+        attempts = {"n": 0}
+
+        def fn() -> tuple[int, str]:
+            attempts["n"] += 1
+            return 429, '{"error":{"message":"Rate limit exceeded: free-models-per-day"}}'
+
+        sleeps: list[float] = []
+        status, _ = execute_with_retry(fn, max_retries=3, base_delay_seconds=1.0, sleep_fn=sleeps.append)
+        self.assertEqual(status, 429)
+        self.assertEqual(attempts["n"], 1)
+        self.assertEqual(sleeps, [])
+
+    def test_parse_mc_fuzzy_and_numeric_markdown(self) -> None:
+        options = ["Option A (Alpha)", "Option B - Beta", "Other"]
+        mc_text = (
+            '{"option_probabilities": {"option a alpha": 0.5, "Option B Beta": 0.3, "other": 0.2}, '
+            '"base_rate_options": {"option a alpha": 0.4, "option b beta": 0.4, "other": 0.2}, '
+            '"confidence": 0.65}'
+        )
+        probs, br, conf, _, _ = parse_multiple_choice_response(mc_text, options)
+        self.assertAlmostEqual(probs["Option A (Alpha)"], 0.5)
+        self.assertAlmostEqual(probs["Option B - Beta"], 0.3)
+        self.assertAlmostEqual(probs["Other"], 0.2)
+        self.assertIsNotNone(br)
+        self.assertAlmostEqual(conf, 0.65)
+
+        md_num = "Estimates:\n- **10th percentile**: $62.5\n- **50%**: 71\n- **90%**: 84\n"
+        pcts, _, _, warns = parse_numeric_response(md_num)
+        self.assertEqual(pcts[10.0], 62.5)
+        self.assertEqual(pcts[50.0], 71.0)
+        self.assertEqual(pcts[90.0], 84.0)
+        self.assertIn("used_regex_percentile_fallback", warns)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -71,6 +71,7 @@ jobs:
           TOURNAMENT_ID: ${{ inputs.tournament_id || vars.TOURNAMENT_ID || 'bot-testing-area' }}
           ENABLE_LIVE_SUBMIT: ${{ vars.ENABLE_LIVE_SUBMIT || 'false' }}
           ENSEMBLE_MODELS: ${{ vars.ENSEMBLE_MODELS || '' }}
+          ENSEMBLE_MODE: ${{ vars.ENSEMBLE_MODE || 'ensemble' }}
           ENABLE_POST_COMMENT: ${{ vars.ENABLE_POST_COMMENT || 'true' }}
           COMMENT_IS_PRIVATE: ${{ vars.COMMENT_IS_PRIVATE || 'true' }}
           SKIP_ALREADY_FORECASTED: ${{ vars.SKIP_ALREADY_FORECASTED || 'true' }}

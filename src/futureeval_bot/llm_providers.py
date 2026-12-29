@@ -118,6 +118,8 @@ def execute_with_retry(
         if status < 400:
             return status, body
         retryable = status == 429 or 500 <= status <= 599
+        if status == 429 and "free-models-per-day" in (body or "").lower():
+            return status, body
         if not retryable or attempt >= max_retries:
             return status, body
         delay = min(30.0, base_delay_seconds * (2 ** attempt)) * (0.75 + 0.5 * rand.random())
@@ -172,9 +174,16 @@ class OpenAICompatibleProvider:
             payload["temperature"] = temperature
         body = json.dumps(payload).encode("utf-8")
 
+        low_model = self.model_name.lower()
+        is_free = low_model.endswith(":free") or low_model == "openrouter/free"
+        eff_retries = (
+            min(self.config.max_retries, self.config.free_model_max_retries)
+            if is_free
+            else self.config.max_retries
+        )
         status, text = execute_with_retry(
             lambda: self._post(url, headers, body, self.config.http_timeout_seconds),
-            max_retries=self.config.max_retries,
+            max_retries=eff_retries,
             base_delay_seconds=self.config.retry_base_delay_seconds,
             sleep_fn=self._sleep,
         )
@@ -242,9 +251,16 @@ class AnthropicProvider:
                 "messages": [{"role": "user", "content": prompt}],
             }
         ).encode("utf-8")
+        low_model = self.model_name.lower()
+        is_free = low_model.endswith(":free") or low_model == "openrouter/free"
+        eff_retries = (
+            min(self.config.max_retries, self.config.free_model_max_retries)
+            if is_free
+            else self.config.max_retries
+        )
         status, text = execute_with_retry(
             lambda: self._post(url, headers, body, self.config.http_timeout_seconds),
-            max_retries=self.config.max_retries,
+            max_retries=eff_retries,
             base_delay_seconds=self.config.retry_base_delay_seconds,
             sleep_fn=self._sleep,
         )
@@ -300,9 +316,16 @@ class GeminiProvider:
                 "generationConfig": {"temperature": temperature, "maxOutputTokens": max_tokens},
             }
         ).encode("utf-8")
+        low_model = self.model_name.lower()
+        is_free = low_model.endswith(":free") or low_model == "openrouter/free"
+        eff_retries = (
+            min(self.config.max_retries, self.config.free_model_max_retries)
+            if is_free
+            else self.config.max_retries
+        )
         status, text = execute_with_retry(
             lambda: self._post(url, headers, body, self.config.http_timeout_seconds),
-            max_retries=self.config.max_retries,
+            max_retries=eff_retries,
             base_delay_seconds=self.config.retry_base_delay_seconds,
             sleep_fn=self._sleep,
         )
@@ -654,15 +677,23 @@ def parse_numeric_response(text: str) -> tuple[dict[float, float], float, str, t
                 return parsed, conf, summary, tuple(warnings)
             warnings.append("json_percentiles_insufficient")
 
-    # Regex fallback matching `Percentile 10: 42.5` or `P50: -12.3`
+    # Regex fallback matching `Percentile 10: 42.5`, `P50: -12.3`, `10th percentile: $62.5`, or `- **50%**: 71.4`
     parsed_rx: dict[float, float] = {}
     for line in text.splitlines():
         m = re.search(
-            r"(?i)\b(?:percentile\s*|p)(\d{1,2})\s*[:=]\s*([-+]?\d+(?:,\d{3})*(?:\.\d+)?)",
+            r"(?i)(?:percentile\s*|\bp|\*\*|\b)(\d{1,2}(?:\.\d+)?)\s*(?:st|nd|rd|th)?\s*(?:percentile|%)?\**\s*[:=]\s*\$?([-+]?\d+(?:,\d{3})*(?:\.\d+)?)",
             line,
         )
         if m:
-            parsed_rx[float(m.group(1))] = float(m.group(2).replace(",", ""))
+            label_chunk = line[: m.start(2)].lower()
+            if not any(tok in label_chunk for tok in ("percentile", "%", "p" + m.group(1).split(".")[0])):
+                continue
+            pf = float(m.group(1))
+            if not (0.0 < pf < 100.0):
+                continue
+            vf = float(m.group(2).replace(",", ""))
+            if math.isfinite(vf):
+                parsed_rx[pf] = vf
     if len(parsed_rx) >= 2:
         warnings.append("used_regex_percentile_fallback")
         return parsed_rx, 0.45, text[-400:].strip(), tuple(warnings)
@@ -679,10 +710,28 @@ def parse_multiple_choice_response(
     obj = extract_json_object(text)
     if obj is not None and isinstance(obj.get("option_probabilities"), dict):
         raw_map = obj["option_probabilities"]
+        norm = lambda s: re.sub(r"[^a-z0-9]+", " ", str(s).strip().lower()).strip()  # noqa: E731
+        raw_norm_entries = [(k, norm(k), v) for k, v in raw_map.items()]
         probs: dict[str, float] = {}
         for opt in options:
+            matched_val: Any = None
+            found = False
             if opt in raw_map:
-                pv = _coerce_probability(raw_map[opt])
+                matched_val = raw_map[opt]
+                found = True
+            else:
+                opt_n = norm(opt)
+                exact_n = [(k, v) for k, kn, v in raw_norm_entries if kn == opt_n]
+                if len(exact_n) == 1:
+                    matched_val = exact_n[0][1]
+                    found = True
+                elif opt_n:
+                    sub = [(k, v) for k, kn, v in raw_norm_entries if kn and (opt_n in kn or kn in opt_n)]
+                    if len(sub) == 1:
+                        matched_val = sub[0][1]
+                        found = True
+            if found:
+                pv = _coerce_probability(matched_val)
                 if pv is not None:
                     probs[opt] = pv
         if len(probs) == len(options):
@@ -690,8 +739,10 @@ def parse_multiple_choice_response(
             raw_br = obj.get("base_rate_options")
             if isinstance(raw_br, dict):
                 cand = {}
+                br_norm = {norm(k): v for k, v in raw_br.items()}
                 for opt in options:
-                    bv = _coerce_probability(raw_br.get(opt))
+                    rv = raw_br.get(opt) if opt in raw_br else br_norm.get(norm(opt))
+                    bv = _coerce_probability(rv)
                     if bv is not None:
                         cand[opt] = bv
                 if len(cand) == len(options):

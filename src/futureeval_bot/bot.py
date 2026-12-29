@@ -221,7 +221,11 @@ class FutureEvalBot:
                     "No LLM provider configured. Set OPENROUTER_API_KEY / OPENAI_API_KEY / "
                     "ANTHROPIC_API_KEY / GEMINI_API_KEY (or use --offline for local mock mode)."
                 )
-            self.forecaster = EnsembleForecaster(providers, params=self.calibration_params)
+            self.forecaster = EnsembleForecaster(
+                providers,
+                params=self.calibration_params,
+                mode=config.ensemble_mode,
+            )
         self.state = state_store or StateStore(config.state_file)
         self.audit = audit_logger or AuditLogger(config.audit_log_file, secrets=config.all_secret_values)
 

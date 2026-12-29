@@ -150,6 +150,8 @@ class BotConfig:
     llm_proxy_base_url: str = ""
     llm_proxy_api_key: str = ""
     ensemble_models: tuple[str, ...] = ()
+    ensemble_mode: str = "ensemble"  # "ensemble" (all slots) or "fallback" (1st success stops)
+    free_model_max_retries: int = 1
 
     # News & research
     asknews_api_key: str = ""
@@ -236,6 +238,8 @@ class BotConfig:
             "has_exa_key": bool(self.exa_api_key),
             "has_tavily_key": bool(self.tavily_api_key),
             "enable_free_news_fallback": self.enable_free_news_fallback,
+            "ensemble_mode": self.ensemble_mode,
+            "free_model_max_retries": self.free_model_max_retries,
             "max_questions_per_run": self.max_questions_per_run,
             "max_spend_usd_per_run": self.max_spend_usd_per_run,
             "skip_already_forecasted": self.skip_already_forecasted,
@@ -258,6 +262,8 @@ class BotConfig:
         src = os.environ if env is None else env
         models_raw = src.get("ENSEMBLE_MODELS", "")
         ensemble_models = tuple(m.strip() for m in models_raw.split(",") if m.strip())
+        raw_mode = src.get("ENSEMBLE_MODE", "ensemble").strip().lower()
+        ensemble_mode = raw_mode if raw_mode in ("ensemble", "fallback") else "ensemble"
 
         return cls(
             offline_mode=_parse_bool(src.get("OFFLINE_MODE"), default=True),
@@ -280,6 +286,8 @@ class BotConfig:
             llm_proxy_base_url=src.get("LLM_PROXY_BASE_URL", "").strip().rstrip("/"),
             llm_proxy_api_key=_clean_secret(src.get("LLM_PROXY_API_KEY")),
             ensemble_models=ensemble_models,
+            ensemble_mode=ensemble_mode,
+            free_model_max_retries=_parse_int(src.get("FREE_MODEL_MAX_RETRIES"), default=1, minimum=0),
             asknews_api_key=_clean_secret(src.get("ASKNEWS_API_KEY")),
             asknews_client_id=_clean_secret(src.get("ASKNEWS_CLIENT_ID")),
             asknews_secret=_clean_secret(src.get("ASKNEWS_SECRET")),

@@ -104,14 +104,22 @@ class EnsembleForecaster:
         providers: Sequence[LLMProvider],
         params: CalibrationParams | None = None,
         personas: Sequence[str] = DEFAULT_PERSONAS,
+        mode: str = "ensemble",
     ) -> None:
         if not providers:
             raise ValueError("At least one LLM provider is required")
         self.providers = list(providers)
         self.params = params or CalibrationParams()
         self.personas = list(personas)
+        norm_mode = (mode or "ensemble").strip().lower()
+        self.mode = norm_mode if norm_mode in ("ensemble", "fallback") else "ensemble"
 
     def _slot_assignments(self) -> list[tuple[LLMProvider, str]]:
+        if self.mode == "fallback":
+            return [
+                (provider, self.personas[idx % len(self.personas)])
+                for idx, provider in enumerate(self.providers)
+            ]
         # Always run at least 3 diverse persona slots when 1-2 models are available
         n_slots = max(len(self.providers), min(3, len(self.personas)))
         assignments: list[tuple[LLMProvider, str]] = []
@@ -242,6 +250,9 @@ class EnsembleForecaster:
                 raise
             except Exception as exc:
                 errors.append(f"{provider.model_name}/{persona}: {type(exc).__name__}: {exc}")
+                continue
+            if self.mode == "fallback" and len(model_forecasts) >= 1:
+                break
 
         if not model_forecasts:
             raise RuntimeError(
