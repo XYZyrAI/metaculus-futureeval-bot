@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import math
 import statistics
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Mapping, Sequence
 
 from .distributions import (
@@ -25,10 +25,14 @@ from .distributions import (
     BINARY_MIN_PROB,
     MC_MAX_PROB,
     MC_MIN_PROB,
+    MIN_CDF_STEP,
+    OPEN_BOUND_MIN_MASS,
     apply_tail_widening,
     clamp_binary_probability,
+    get_max_pmf_value,
     normalize_multiple_choice,
     standardize_cdf,
+    validate_cdf,
 )
 
 
@@ -72,17 +76,22 @@ class CalibrationParams:
     # Binary bounds
     binary_min_prob: float = BINARY_MIN_PROB
     binary_max_prob: float = BINARY_MAX_PROB
+    # Anchor binary temperature shrinkage (d < 1.0) toward base_rate when known
+    anchor_base_rate_when_shrinking: bool = True
 
-    # Numeric/Discrete CDF dispersion-aware heavy-tail mixing
+    # Numeric/Discrete CDF dispersion-aware heavy-tail mixing & floor guardrails
     cdf_base_tail_mix: float = 0.12
     cdf_disagreement_tail_boost: float = 0.18
     cdf_horizon_tail_boost: float = 0.08
     cdf_tail_scale_multiplier: float = 1.75
     cdf_student_df: float = 4.0
+    cdf_min_tail_mass: float = OPEN_BOUND_MIN_MASS
+    cdf_min_bucket_prob: float = MIN_CDF_STEP
 
     # Multiple-choice calibration
     mc_temperature_d: float = 0.90
     mc_base_rate_alpha: float = 0.20
+    mc_dirichlet_alpha: float = 0.0
     mc_min_prob: float = MC_MIN_PROB
     mc_max_prob: float = MC_MAX_PROB
 
@@ -91,6 +100,56 @@ class CalibrationParams:
     min_update_delta_mc: float = 0.04
     min_update_delta_cdf: float = 0.03
     urgent_reforecast_hours: float = 48.0
+
+    def __post_init__(self) -> None:
+        for name in (
+            "base_rate_alpha",
+            "horizon_base_rate_boost",
+            "extremize_d",
+            "binary_min_prob",
+            "binary_max_prob",
+            "cdf_min_tail_mass",
+            "cdf_min_bucket_prob",
+            "mc_dirichlet_alpha",
+            "mc_min_prob",
+            "mc_max_prob",
+        ):
+            val = getattr(self, name)
+            if isinstance(val, bool) or not math.isfinite(float(val)):
+                raise ValueError(f"CalibrationParams.{name} must be finite, got {val!r}")
+        if not (0.0 < self.binary_min_prob < self.binary_max_prob < 1.0):
+            raise ValueError("binary_min_prob and binary_max_prob must satisfy 0 < min < max < 1")
+        if not (0.0 < self.mc_min_prob < self.mc_max_prob < 1.0):
+            raise ValueError("mc_min_prob and mc_max_prob must satisfy 0 < min < max < 1")
+        if not (0.0 <= self.mc_dirichlet_alpha < 1.0):
+            raise ValueError("mc_dirichlet_alpha must be in [0.0, 1.0)")
+        if self.cdf_min_tail_mass <= 0.0 or self.cdf_min_tail_mass >= 0.25:
+            raise ValueError("cdf_min_tail_mass must be in (0.0, 0.25)")
+        if self.cdf_min_bucket_prob <= 0.0:
+            raise ValueError("cdf_min_bucket_prob must be > 0")
+
+    @classmethod
+    def spring_2027(cls, **overrides: object) -> "CalibrationParams":
+        """Spring 2027 calibration profile with tighter binary bounds, tail floors, and MC smoothing."""
+        base = cls(
+            binary_min_prob=0.01,
+            binary_max_prob=0.99,
+            anchor_base_rate_when_shrinking=True,
+            cdf_min_tail_mass=0.01,
+            cdf_min_bucket_prob=1e-4,
+            mc_dirichlet_alpha=0.02,
+        )
+        return replace(base, **overrides) if overrides else base
+
+    @classmethod
+    def from_profile(cls, profile: str = "legacy", **overrides: object) -> "CalibrationParams":
+        prof = (profile or "legacy").strip().lower()
+        if prof == "spring_2027":
+            return cls.spring_2027(**overrides)
+        if prof == "legacy":
+            base = cls()
+            return replace(base, **overrides) if overrides else base
+        raise ValueError(f"Unknown calibration profile: {profile!r}")
 
 
 def effective_base_rate_alpha(
@@ -208,10 +267,17 @@ def calibrate_binary(
         z_updated = z_pool
 
     # Disagreement- and horizon-aware extremizing / temperature scaling
-    # Note: apply `d_eff` relative to base rate (if known) or 0.5 prior (`z = 0`).
+    # Apply `d_eff` relative to base rate (if known) when extremizing or shrinking (when enabled).
     d_eff = effective_extremize_factor(cfg.extremize_d, spread, cfg, horizon_days=horizon_days)
-    if base_rate is not None and cfg.extremize_d > 1.0:
-        z_prior = logit(clamp_binary_probability(base_rate, cfg.binary_min_prob, cfg.binary_max_prob))
+    anchor_toward_base = (
+        base_rate is not None
+        and (
+            cfg.extremize_d > 1.0
+            or (cfg.extremize_d < 1.0 and cfg.anchor_base_rate_when_shrinking)
+        )
+    )
+    if anchor_toward_base:
+        z_prior = logit(clamp_binary_probability(base_rate, cfg.binary_min_prob, cfg.binary_max_prob))  # type: ignore[arg-type]
         z_final = z_prior + d_eff * (z_updated - z_prior)
     else:
         z_final = d_eff * z_updated
@@ -307,6 +373,13 @@ def calibrate_multiple_choice(
     exps = [math.exp(max(-60.0, min(60.0, s - m))) for s in scaled]
     s_exp = sum(exps)
     probs_raw = {opt: exps[i] / s_exp for i, opt in enumerate(options)}
+    if cfg.mc_dirichlet_alpha > 0.0:
+        k = len(options)
+        alpha_dir = cfg.mc_dirichlet_alpha
+        probs_raw = {
+            opt: (1.0 - alpha_dir) * probs_raw[opt] + alpha_dir / k
+            for opt in options
+        }
     final_probs = normalize_multiple_choice(
         probs_raw, options=options, min_prob=cfg.mc_min_prob, max_prob=cfg.mc_max_prob
     )
@@ -396,18 +469,57 @@ def calibrate_numeric_cdf(
         scale_multiplier=cfg.cdf_tail_scale_multiplier,
         student_df=cfg.cdf_student_df,
     )
-    final_cdf = standardize_cdf(
-        widened,
-        open_lower_bound=open_lower_bound,
-        open_upper_bound=open_upper_bound,
-        include_cap_wiggle_room=True,
+    inbound = cdf_len - 1
+    n_open = int(open_lower_bound) + int(open_upper_bound)
+    use_custom_floors = (
+        cfg.cdf_min_tail_mass > OPEN_BOUND_MIN_MASS + 1e-12
+        or cfg.cdf_min_bucket_prob > MIN_CDF_STEP + 1e-12
     )
+    floor_fallback = False
+    if use_custom_floors:
+        eff_open = max(OPEN_BOUND_MIN_MASS, min(0.12, cfg.cdf_min_tail_mass))
+        max_pmf_safe = get_max_pmf_value(cdf_len, include_wiggle_room=True) * 0.5
+        max_bucket_budget = max(MIN_CDF_STEP, (0.50 - n_open * eff_open) / max(1, inbound))
+        eff_step = max(MIN_CDF_STEP, min(cfg.cdf_min_bucket_prob, max_bucket_budget, max_pmf_safe))
+        try:
+            final_cdf = standardize_cdf(
+                widened,
+                open_lower_bound=open_lower_bound,
+                open_upper_bound=open_upper_bound,
+                min_step=eff_step,
+                open_bound_mass=eff_open,
+                include_cap_wiggle_room=True,
+            )
+            validate_cdf(
+                final_cdf,
+                open_lower_bound=open_lower_bound,
+                open_upper_bound=open_upper_bound,
+                cdf_size=cdf_len,
+                min_step=MIN_CDF_STEP,
+                open_bound_mass=OPEN_BOUND_MIN_MASS,
+            )
+        except ValueError:
+            floor_fallback = True
+            final_cdf = standardize_cdf(
+                widened,
+                open_lower_bound=open_lower_bound,
+                open_upper_bound=open_upper_bound,
+                include_cap_wiggle_room=True,
+            )
+    else:
+        final_cdf = standardize_cdf(
+            widened,
+            open_lower_bound=open_lower_bound,
+            open_upper_bound=open_upper_bound,
+            include_cap_wiggle_room=True,
+        )
     return {
         "continuous_cdf": final_cdf,
         "raw_pool_cdf": pooled,
         "inter_model_spread": spread,
         "effective_alpha": alpha_eff,
         "tail_mix_weight": tail_mix,
+        "floor_fallback": floor_fallback,
     }
 
 

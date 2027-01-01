@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -16,7 +16,7 @@ from .calibration import (
 from .config import BotConfig, SpendCapExceededError
 from .ensemble import EnsembleForecaster, compute_horizon_days
 from .llm_providers import SpendGuard, build_provider_panel
-from .metaculus_client import MetaculusClient, build_prediction_payload
+from .metaculus_client import MetaculusClient, MetaculusHTTPError, build_prediction_payload
 from .models import NewsArticle, Question, RunSummary, _parse_bound_float
 from .retrieval import RetrievalChain, parse_timestamp
 from .state import AuditLogger, StateStore
@@ -179,6 +179,14 @@ def load_questions_from_file(path: str | Path) -> list[Question]:
     return questions
 
 
+def _parse_forecast_time(value: Any) -> datetime | None:
+    """Parse a server forecast time given as epoch seconds or as a timestamp string."""
+    try:
+        return datetime.fromtimestamp(float(value), tz=timezone.utc)
+    except (TypeError, ValueError, OverflowError, OSError):
+        return parse_timestamp(value)
+
+
 def _hours_since(iso_ts: str | None, now: datetime) -> float | None:
     dt = parse_timestamp(iso_ts)
     if dt is None:
@@ -202,12 +210,18 @@ class FutureEvalBot:
         spend_guard: SpendGuard | None = None,
     ) -> None:
         self.config = config
-        self.spend_guard = spend_guard or SpendGuard(config.max_spend_usd_per_run)
+        self.state = state_store or StateStore(config.state_file)
+        self.spend_guard = spend_guard or SpendGuard(
+            config.max_spend_usd_per_run,
+            max_spend_usd_per_day=config.max_spend_usd_per_day,
+            ledger=self.state,
+        )
         self.client = client or MetaculusClient(config)
         self.retrieval = retrieval or RetrievalChain.from_config(
             config, mock_fixtures=default_offline_news() if config.offline_mode else None
         )
-        self.calibration_params = calibration_params or CalibrationParams(
+        self.calibration_params = calibration_params or CalibrationParams.from_profile(
+            config.calibration_profile,
             min_update_delta_binary=config.min_update_delta_binary,
             min_update_delta_mc=config.min_update_delta_mc,
             min_update_delta_cdf=config.min_update_delta_cdf,
@@ -226,7 +240,6 @@ class FutureEvalBot:
                 params=self.calibration_params,
                 mode=config.ensemble_mode,
             )
-        self.state = state_store or StateStore(config.state_file)
         self.audit = audit_logger or AuditLogger(config.audit_log_file, secrets=config.all_secret_values)
 
     def _should_skip_existing(self, question: Question, now: datetime) -> str | None:
@@ -284,6 +297,80 @@ class FutureEvalBot:
             )
         return True
 
+    def _deliver_comment(self, record: dict[str, Any], summary: RunSummary, *, recovered: bool) -> bool:
+        """Post one owed comment and persist the outcome. Returns False only if Metaculus looks down.
+
+        Never raises for a delivery failure: the forecast is already live, so the comment
+        stays queued and the failure is counted.
+        """
+        qid, post_id = int(record["question_id"]), int(record["post_id"])
+        try:
+            resp = self.client.post_comment(
+                post_id,
+                record["pending_comment"],
+                is_private=self.config.comment_is_private,
+                included_forecast=True,
+            )
+            if resp.get("dry_run", True):
+                raise RuntimeError("comment was not sent (client is in dry-run mode)")
+        except Exception as exc:
+            msg = self.config.redact(f"{type(exc).__name__}: {exc}")
+            self.state.mark_comment(qid, posted=False, error=msg)
+            summary.comments_failed_count += 1
+            summary.errors.append({"question_id": str(qid), "error": f"comment not posted (queued): {msg}"})
+            self.audit.log(
+                "comment_failed",
+                question_id=qid,
+                post_id=post_id,
+                attempts=int(record.get("comment_attempts") or 0) + 1,
+                error=msg,
+            )
+            return not (isinstance(exc, MetaculusHTTPError) and exc.transient)
+        self.state.mark_comment(qid, posted=True)
+        summary.comments_posted_count += 1
+        if recovered:
+            summary.comments_recovered_count += 1
+        self.audit.log("comment_posted", question_id=qid, post_id=post_id, recovered=recovered)
+        return True
+
+    def _confirm_interrupted_submissions(self, summary: RunSummary) -> None:
+        """Queue the comment of any forecast that went live without its result being recorded."""
+        for intent in self.state.submission_intents():
+            qid = int(intent["question_id"])
+            try:
+                question = self.client.get_question(int(intent["post_id"]))
+            except Exception as exc:
+                msg = self.config.redact(f"{type(exc).__name__}: {exc}")
+                summary.errors.append({"question_id": str(qid), "error": f"submission unconfirmed: {msg}"})
+                self.audit.log("submission_unconfirmed", question_id=qid, error=msg)
+                continue
+            created = parse_timestamp(intent["created_at"])
+            live_at = _parse_forecast_time(question.latest_forecast_time)
+            # 5 minutes of clock skew; an older server forecast is not the one this intent made
+            is_ours = question.already_forecasted and (
+                live_at is None or created is None or live_at >= created - timedelta(minutes=5)
+            )
+            self.audit.log("submission_intent_resolved", question_id=qid, went_live=is_ours)
+            if is_ours:
+                self.state.record_forecast(
+                    question_id=qid,
+                    post_id=int(intent["post_id"]),
+                    question_type=intent["question_type"],
+                    summary_value=intent["summary_value"],
+                    submitted=True,
+                    tournament_id=intent.get("tournament_id"),
+                    pending_comment=intent["pending_comment"],
+                )
+            else:
+                self.state.discard_submission_intent(qid)
+
+    def _flush_pending_comments(self, summary: RunSummary) -> None:
+        """Deliver comments owed from earlier runs, before any question can be skipped."""
+        self._confirm_interrupted_submissions(summary)
+        for record in self.state.pending_comments():
+            if not self._deliver_comment(record, summary, recovered=True):
+                break  # Metaculus is down or throttling: keep the rest queued for the next run
+
     def run(
         self,
         *,
@@ -293,13 +380,18 @@ class FutureEvalBot:
         now: datetime | None = None,
     ) -> RunSummary:
         ref_now = now or datetime.now(timezone.utc)
+        active_tournament = self.config.resolve_tournament_id(ref_now)
         summary = RunSummary(
-            tournament_id=str(self.config.tournament_id),
+            tournament_id=active_tournament,
             offline_mode=self.config.offline_mode,
             dry_run=not self.config.will_publish,
             started_at=_utc_now_iso(),
         )
-        self.audit.log("run_start", config=self.config.to_safe_dict())
+        self.audit.log("run_start", config=self.config.to_safe_dict(), active_tournament_id=active_tournament)
+
+        comments_live = self.config.will_publish and self.config.enable_post_comment
+        if comments_live:
+            self._flush_pending_comments(summary)
 
         # Resolve target questions
         if questions is not None:
@@ -314,7 +406,7 @@ class FutureEvalBot:
         elif self.config.offline_mode:
             q_list = default_offline_questions()
         else:
-            posts = self.client.list_open_posts(self.config.tournament_id)
+            posts = self.client.list_open_posts(active_tournament)
             q_list = []
             for p in posts:
                 if not p.get("question"):
@@ -367,17 +459,6 @@ class FutureEvalBot:
                     )
                     continue
 
-                pred_resp = self.client.post_prediction(payload)
-                comment_resp: dict[str, Any] | None = None
-                if self.config.enable_post_comment:
-                    comment_resp = self.client.post_comment(
-                        question.post_id,
-                        ensemble.comment_markdown,
-                        is_private=self.config.comment_is_private,
-                        included_forecast=True,
-                    )
-
-                submitted = not pred_resp.get("dry_run", True)
                 summary_value: Any = (
                     ensemble.probability
                     if question.question_type == "binary"
@@ -385,20 +466,32 @@ class FutureEvalBot:
                     if question.question_type == "multiple_choice"
                     else list(ensemble.continuous_cdf or ())
                 )
-                self.state.record_forecast(
-                    question_id=question.question_id,
-                    post_id=question.post_id,
-                    question_type=question.question_type,
-                    summary_value=summary_value,
-                    submitted=submitted,
-                    tournament_id=question.tournament_id or self.config.tournament_id,
-                )
+                record_fields: dict[str, Any] = {
+                    "post_id": question.post_id,
+                    "question_type": question.question_type,
+                    "summary_value": summary_value,
+                    "tournament_id": question.tournament_id or active_tournament,
+                    "pending_comment": ensemble.comment_markdown if comments_live else None,
+                }
+                if comments_live:
+                    self.state.record_submission_intent(question.question_id, **record_fields)
+                pred_resp = self.client.post_prediction(payload)
+                submitted = not pred_resp.get("dry_run", True)
+                # Persist before the comment POST: from here on the forecast is live and owes one
+                self.state.record_forecast(question.question_id, submitted=submitted, **record_fields)
 
                 summary.forecasted_count += 1
                 if submitted:
                     summary.submitted_count += 1
                 summary.submitted_urls.append(question.page_url)
                 summary.payloads.append(payload.to_api_dict())
+                comment_posted = False
+                if submitted and comments_live:
+                    before = summary.comments_posted_count
+                    self._deliver_comment(
+                        {"question_id": question.question_id, **record_fields}, summary, recovered=False
+                    )
+                    comment_posted = summary.comments_posted_count > before
                 self.audit.log(
                     "question_forecasted",
                     question_id=question.question_id,
@@ -406,7 +499,7 @@ class FutureEvalBot:
                     submitted=submitted,
                     dry_run=not submitted,
                     ensemble=ensemble.to_summary_dict(),
-                    comment_posted=bool(comment_resp and not comment_resp.get("dry_run", True)),
+                    comment_posted=comment_posted,
                 )
             except SpendCapExceededError as exc:
                 summary.spend_cap_triggered = True
@@ -421,6 +514,7 @@ class FutureEvalBot:
                 summary.errors.append({"question_id": str(question.question_id), "error": msg})
                 self.audit.log("question_error", question_id=question.question_id, error=msg)
 
+        summary.comments_pending_count = len(self.state.pending_comments())
         summary.total_cost_usd = round(self.spend_guard.spent_usd, 6)
         summary.finished_at = _utc_now_iso()
         self.state.record_run(summary.to_dict())
@@ -431,6 +525,10 @@ class FutureEvalBot:
             submitted_count=summary.submitted_count,
             skipped_count=summary.skipped_count,
             failed_count=summary.failed_count,
+            comments_posted_count=summary.comments_posted_count,
+            comments_recovered_count=summary.comments_recovered_count,
+            comments_failed_count=summary.comments_failed_count,
+            comments_pending_count=summary.comments_pending_count,
             total_cost_usd=summary.total_cost_usd,
             spend_cap_triggered=summary.spend_cap_triggered,
         )

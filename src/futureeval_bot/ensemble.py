@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from typing import Sequence
+from typing import Mapping, Sequence
+from urllib.parse import urlsplit
 
 from .calibration import (
     CalibrationParams,
@@ -11,14 +12,16 @@ from .calibration import (
     calibrate_multiple_choice,
     calibrate_numeric_cdf,
 )
-from .config import SpendCapExceededError
+from .config import DailyBudgetExceededError, SpendCapExceededError
 from .distributions import (
     build_numeric_cdf,
     clamp_binary_probability,
     normalize_multiple_choice,
+    repair_percentile_inversions,
 )
 from .llm_providers import (
     LLMProvider,
+    parse_base_rate_percentiles,
     parse_binary_response,
     parse_multiple_choice_response,
     parse_numeric_response,
@@ -34,6 +37,7 @@ from .prompts import (
     build_binary_prompt,
     build_multiple_choice_prompt,
     build_numeric_prompt,
+    sanitize_untrusted_text,
 )
 from .retrieval import parse_timestamp
 
@@ -53,6 +57,49 @@ def compute_horizon_days(question: Question, now: datetime | None = None) -> flo
         ref = ref.replace(tzinfo=timezone.utc)
     delta = (close_dt - ref).total_seconds() / 86400.0
     return max(0.0, delta)
+
+
+# ---- Numeric path shared verbatim by the live bot and scripts/run_backtest.py ----
+
+def build_question_cdf(question: Question, percentiles: Mapping[float, float]) -> list[float]:
+    """Build one model's (or one base rate's) CDF on the question's own grid."""
+    if question.lower_bound is None or question.upper_bound is None:
+        raise ValueError("Numeric/discrete/date question missing bounds")
+    return build_numeric_cdf(
+        percentiles=percentiles,
+        lower_bound=question.lower_bound,
+        upper_bound=question.upper_bound,
+        open_lower_bound=question.open_lower_bound,
+        open_upper_bound=question.open_upper_bound,
+        zero_point=question.zero_point,
+        cdf_size=question.cdf_size,
+        use_pchip=True,
+        tail_mix_weight=0.0,
+    )
+
+
+def pool_numeric_forecast(
+    question: Question,
+    model_cdfs: Sequence[Sequence[float]],
+    *,
+    base_rate_cdfs: Sequence[Sequence[float]] = (),
+    horizon_days: float | None = None,
+    params: CalibrationParams | None = None,
+) -> dict[str, object]:
+    """Pool and calibrate numeric CDFs, anchored on the mean base-rate CDF when any exist."""
+    base_cdf = (
+        [sum(col) / len(base_rate_cdfs) for col in zip(*base_rate_cdfs, strict=True)]
+        if base_rate_cdfs
+        else None
+    )
+    return calibrate_numeric_cdf(
+        model_cdfs,
+        open_lower_bound=question.open_lower_bound,
+        open_upper_bound=question.open_upper_bound,
+        base_rate_cdf=base_cdf,
+        horizon_days=horizon_days,
+        params=params,
+    )
 
 
 def _format_comment(
@@ -91,7 +138,14 @@ def _format_comment(
         lines.append("")
         lines.append("### Key Retrieved Sources")
         for art in articles[:5]:
-            lines.append(f"- [{art.title}]({art.url}) ({art.source})")
+            safe_title = sanitize_untrusted_text(art.title, max_chars=200).replace("[", "(").replace("]", ")")
+            safe_source = sanitize_untrusted_text(art.source, max_chars=80)
+            url_raw = str(art.url or "").strip()
+            scheme = urlsplit(url_raw).scheme.lower() if url_raw else ""
+            if scheme in ("http", "https") and not any(ch.isspace() or ch in "()<>" for ch in url_raw):
+                lines.append(f"- [{safe_title}]({url_raw}) ({safe_source})")
+            else:
+                lines.append(f"- {safe_title} ({safe_source})")
 
     return "\n".join(lines)
 
@@ -142,6 +196,7 @@ class EnsembleForecaster:
         model_forecasts: list[ModelForecast] = []
         mc_base_rates: list[dict[str, float]] = []
         errors: list[str] = []
+        daily_budget_error: DailyBudgetExceededError | None = None
 
         for provider, persona in slots:
             try:
@@ -176,20 +231,22 @@ class EnsembleForecaster:
                         raise ValueError("Numeric/discrete/date question missing bounds")
                     prompt = build_numeric_prompt(question, articles, persona=persona, today=today_str)
                     resp = provider.complete(prompt)
-                    pcts, conf, summary, warnings = parse_numeric_response(resp.text)
-                    int_pcts = {int(round(k)): float(v) for k, v in pcts.items()}
-                    # Sort values if minor LLM inversion before strict builder
-                    cdf = build_numeric_cdf(
-                        percentiles=pcts,
-                        lower_bound=question.lower_bound,
-                        upper_bound=question.upper_bound,
-                        open_lower_bound=question.open_lower_bound,
-                        open_upper_bound=question.open_upper_bound,
-                        zero_point=question.zero_point,
-                        cdf_size=question.cdf_size,
-                        use_pchip=True,
-                        tail_mix_weight=0.0,
+                    bounds = (question.lower_bound, question.upper_bound)
+                    pcts, conf, summary, warnings = parse_numeric_response(
+                        resp.text, unit=question.unit, bounds=bounds, truncated=resp.truncated
                     )
+                    int_pcts = {int(round(k)): float(v) for k, v in pcts.items()}
+                    cdf = build_question_cdf(question, pcts)
+                    # The outside view is optional: a bad one is dropped, never the forecast
+                    br_pcts = parse_base_rate_percentiles(resp.text, unit=question.unit, bounds=bounds)
+                    br_cdf: tuple[float, ...] | None = None
+                    if br_pcts is not None:
+                        try:
+                            br_pcts = repair_percentile_inversions(br_pcts)
+                            br_cdf = tuple(build_question_cdf(question, br_pcts))
+                        except ValueError:
+                            br_pcts = None
+                            warnings = (*warnings, "ignored_invalid_base_rate_percentiles")
                     model_forecasts.append(
                         ModelForecast(
                             model_name=resp.model,
@@ -197,6 +254,8 @@ class EnsembleForecaster:
                             question_type=question.question_type,
                             percentiles=int_pcts,
                             cdf=tuple(cdf),
+                            base_rate_percentiles=br_pcts,
+                            base_rate_cdf=br_cdf,
                             confidence=conf,
                             reasoning=summary,
                             input_tokens=resp.input_tokens,
@@ -246,6 +305,10 @@ class EnsembleForecaster:
                         )
                 else:
                     raise ValueError(f"Unsupported question type: {question.question_type}")
+            except DailyBudgetExceededError as exc:
+                daily_budget_error = exc
+                errors.append(f"{provider.model_name}/{persona}: DailyBudgetExceededError: {exc}")
+                continue
             except SpendCapExceededError:
                 raise
             except Exception as exc:
@@ -255,6 +318,8 @@ class EnsembleForecaster:
                 break
 
         if not model_forecasts:
+            if daily_budget_error is not None:
+                raise daily_budget_error
             raise RuntimeError(
                 f"All ensemble slots failed for question {question.question_id}: {'; '.join(errors)}"
             )
@@ -288,10 +353,11 @@ class EnsembleForecaster:
             )
         elif question.question_type in ("numeric", "discrete", "date"):
             cdfs = [mf.cdf for mf in model_forecasts if mf.cdf is not None]
-            cal = calibrate_numeric_cdf(
+            br_cdfs = [mf.base_rate_cdf for mf in model_forecasts if mf.base_rate_cdf is not None]
+            cal = pool_numeric_forecast(
+                question,
                 cdfs,
-                open_lower_bound=question.open_lower_bound,
-                open_upper_bound=question.open_upper_bound,
+                base_rate_cdfs=br_cdfs,
                 horizon_days=horizon_days,
                 params=self.params,
             )
@@ -307,6 +373,7 @@ class EnsembleForecaster:
                 total_cost_usd=total_cost,
                 diagnostics={
                     "tail_mix_weight": round(float(cal["tail_mix_weight"]), 4),
+                    "n_base_rate_cdfs": len(br_cdfs),
                     "slot_errors": [e for e in errors if e],
                 },
             )

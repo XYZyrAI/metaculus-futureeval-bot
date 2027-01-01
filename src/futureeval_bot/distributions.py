@@ -153,6 +153,26 @@ def normalize_percentile_dict(
     return parsed
 
 
+def repair_percentile_inversions(
+    percentiles: Mapping[float | int, float],
+    max_inversion_frac: float = 0.05,
+) -> dict[float, float]:
+    """Sort away small value inversions; raise if they are large or the values are all equal.
+
+    An inversion is "small" when it is at most `max_inversion_frac` of the overall value range.
+    """
+    keys = sorted(float(k) for k in percentiles)
+    by_key = {float(k): _ensure_finite(v, "percentile_value") for k, v in percentiles.items()}
+    values = [by_key[k] for k in keys]
+    if len(values) < 2 or max(values) <= min(values):
+        raise ValueError("Percentile values are degenerate")
+    span = max(values) - min(values)
+    worst = max(max(values[: i + 1]) - v for i, v in enumerate(values))
+    if worst > max_inversion_frac * span:
+        raise ValueError("Percentile values are too inconsistent to repair")
+    return dict(zip(keys, sorted(values)))
+
+
 def _dedup_knot_locations(knots: Sequence[tuple[float, float]]) -> list[tuple[float, float]]:
     """Ensure x-coordinates (`u`) are strictly increasing for interpolation."""
     if len(knots) < 2:

@@ -69,18 +69,17 @@ from futureeval_bot.calibration import (  # noqa: E402
     CalibrationParams,
     calibrate_binary,
     calibrate_multiple_choice,
-    calibrate_numeric_cdf,
     logit,
     sigmoid,
 )
 from futureeval_bot.distributions import (  # noqa: E402
-    build_discrete_cdf,
-    build_numeric_cdf,
     clamp_binary_probability,
     nominal_to_cdf_location,
     normalize_multiple_choice,
     standardize_cdf,
 )
+from futureeval_bot.ensemble import build_question_cdf, pool_numeric_forecast  # noqa: E402
+from futureeval_bot.models import Question  # noqa: E402
 
 
 # ---------------------------- Proper Scoring Metrics ----------------------------
@@ -207,29 +206,28 @@ def mc_scores(probs: dict[str, float], options: list[str], winner: str) -> dict[
 
 # ---------------------------- Strategy Evaluators ----------------------------
 
-def build_raw_cdf_for_percentiles(q: dict[str, Any], pcts: dict[str, float]) -> list[float]:
-    parsed = {float(k): float(v) for k, v in pcts.items()}
+STRATEGIES = ("base_rate", "raw_single", "naive_avg", "upgraded_bot", "upgraded_bot_base_cdf")
+
+
+def question_from_fixture(q: dict[str, Any]) -> Question:
+    """Build the same `Question` object the live bot works on."""
     sc = q["scaling"]
-    if q["type"] == "discrete":
-        return build_discrete_cdf(
-            percentiles=parsed,
-            lower_bound=sc["range_min"],
-            upper_bound=sc["range_max"],
-            inbound_outcome_count=q["inbound_outcome_count"],
-            open_lower_bound=q["open_lower_bound"],
-            open_upper_bound=q["open_upper_bound"],
-            zero_point=sc["zero_point"],
-            tail_mix_weight=0.0,
-        )
-    return build_numeric_cdf(
-        percentiles=parsed,
+    return Question(
+        question_id=int(q["question_id"]),
+        post_id=int(q["post_id"]),
+        title=q["title"],
+        question_type=q["type"],
         lower_bound=sc["range_min"],
         upper_bound=sc["range_max"],
         open_lower_bound=q["open_lower_bound"],
         open_upper_bound=q["open_upper_bound"],
         zero_point=sc["zero_point"],
-        tail_mix_weight=0.0,
+        inbound_outcome_count=q.get("inbound_outcome_count"),
     )
+
+
+def build_raw_cdf_for_percentiles(question: Question, pcts: dict[str, float]) -> list[float]:
+    return build_question_cdf(question, {float(k): float(v) for k, v in pcts.items()})
 
 
 def evaluate_dataset(
@@ -237,7 +235,13 @@ def evaluate_dataset(
     params: CalibrationParams,
     draw_override_fn: Any | None = None,
 ) -> dict[str, Any]:
-    strategies = ("base_rate", "raw_single", "naive_avg", "upgraded_bot")
+    """Score every strategy on identical fixtures and draws.
+
+    `upgraded_bot` is the live bot when models give no numeric outside view.
+    `upgraded_bot_base_cdf` is the live bot when every model supplies `base_rate_percentiles`;
+    the fixture's synthetic base rate stands in for them. They differ only on numeric/discrete.
+    """
+    strategies = STRATEGIES
     per_question: list[dict[str, Any]] = []
 
     for q in questions:
@@ -267,6 +271,7 @@ def evaluate_dataset(
                 "naive_avg": clamp_binary_probability(sum(m_probs) / len(m_probs)),
                 "upgraded_bot": calibrate_binary(m_probs, base_rate=br, horizon_days=h_days, params=params)["probability"],
             }
+            preds["upgraded_bot_base_cdf"] = preds["upgraded_bot"]
             for st in strategies:
                 p = preds[st]
                 row["scores"][st] = binary_baseline_score(p, y)
@@ -283,28 +288,28 @@ def evaluate_dataset(
             sc = q["scaling"]
             row["outcome_label"] = str(round(y_val, 3))
 
-            base_cdf = build_raw_cdf_for_percentiles(q, q["base_rate"]["percentiles"])
-            model_cdfs = [build_raw_cdf_for_percentiles(q, d["percentiles"]) for d in draws]
+            question = question_from_fixture(q)
+            base_cdf = build_raw_cdf_for_percentiles(question, q["base_rate"]["percentiles"])
+            model_cdfs = [build_raw_cdf_for_percentiles(question, d["percentiles"]) for d in draws]
             naive_avg_raw = [sum(c[j] for c in model_cdfs) / len(model_cdfs) for j in range(len(base_cdf))]
             naive_avg_cdf = standardize_cdf(
                 naive_avg_raw,
                 open_lower_bound=q["open_lower_bound"],
                 open_upper_bound=q["open_upper_bound"],
             )
-            bot_cdf = calibrate_numeric_cdf(
-                model_cdfs=model_cdfs,
-                open_lower_bound=q["open_lower_bound"],
-                open_upper_bound=q["open_upper_bound"],
-                base_rate_cdf=base_cdf,
-                horizon_days=h_days,
-                params=params,
-            )["continuous_cdf"]
+            bot_cdf, bot_cdf_with_base = (
+                pool_numeric_forecast(
+                    question, model_cdfs, base_rate_cdfs=base_cdfs, horizon_days=h_days, params=params
+                )["continuous_cdf"]
+                for base_cdfs in ((), (base_cdf,))
+            )
 
             cdfs = {
                 "base_rate": base_cdf,
                 "raw_single": model_cdfs[0],
                 "naive_avg": naive_avg_cdf,
                 "upgraded_bot": bot_cdf,
+                "upgraded_bot_base_cdf": bot_cdf_with_base,
             }
             for st in strategies:
                 met = numeric_cdf_score(
@@ -342,6 +347,7 @@ def evaluate_dataset(
                 "raw_single": m_mcs[0],
                 "naive_avg": naive_avg_mc,
                 "upgraded_bot": bot_mc,
+                "upgraded_bot_base_cdf": bot_mc,
             }
             for st in strategies:
                 met = mc_scores(dists[st], opts, winner)
@@ -530,7 +536,8 @@ def write_markdown_report(results: dict[str, Any]) -> None:
         ("base_rate", "Base-Rate Only"),
         ("raw_single", "Single Raw Uncalibrated LLM"),
         ("naive_avg", "Naive Simple Avg Ensemble"),
-        ("upgraded_bot", "**Upgraded FutureEval Bot**"),
+        ("upgraded_bot", "**Upgraded FutureEval Bot** (live path, no numeric base rate)"),
+        ("upgraded_bot_base_cdf", "Upgraded Bot + numeric base-rate CDF (synthetic stand-in)"),
     ]
     for key, label in labels:
         m = s_all[key]
@@ -542,6 +549,11 @@ def write_markdown_report(results: dict[str, Any]) -> None:
         )
 
     lines.extend([
+        "",
+        "> **Numeric/discrete paths:** both bot rows run the same `ensemble.pool_numeric_forecast` code as the live bot. "
+        "The headline row has no numeric base rate, which is what the live bot does when models omit `base_rate_percentiles`. "
+        "The last row adds a base-rate CDF taken from the synthetic fixture, **not** from any model, so read it as a "
+        "what-if and not as expected live performance. All later sections use the headline row.",
         "",
         "## 2. Out-of-Sample Split Check (Train 24 vs Held-Out Test 24 — Production Defaults)",
         "",

@@ -9,7 +9,7 @@ import urllib.parse
 import urllib.request
 from typing import Any, Callable
 
-from .config import BotConfig
+from .config import BotConfig, MetaculusOriginError, assert_metaculus_origin
 from .distributions import (
     clamp_binary_probability,
     validate_cdf,
@@ -19,6 +19,30 @@ from .llm_providers import execute_with_retry
 from .models import EnsembleForecast, PredictionPayload, Question
 
 HttpFn = Callable[[str, str, dict[str, str], bytes | None, float], tuple[int, str]]
+
+
+class MetaculusHTTPError(RuntimeError):
+    """Metaculus request failed after retries; `status` is 599 for timeouts/dropped connections."""
+
+    def __init__(self, message: str, status: int) -> None:
+        super().__init__(message)
+        self.status = status
+
+    @property
+    def transient(self) -> bool:
+        return self.status in (408, 429) or self.status >= 500
+
+
+class _OriginLockedRedirects(urllib.request.HTTPRedirectHandler):
+    """urllib re-sends the Authorization header on redirects, so every hop must be checked."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[no-untyped-def]
+        if req.has_header("Authorization"):
+            assert_metaculus_origin(newurl)
+        if req.get_method() != "GET":
+            # urllib would replay a POST as a GET and report a submission that never happened
+            raise MetaculusOriginError(f"Refusing HTTP {code} redirect of a {req.get_method()} request")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 def _default_http_call(
@@ -32,7 +56,8 @@ def _default_http_call(
     config.assert_online_allowed(url)
     req = urllib.request.Request(url, data=body, headers=headers, method=method)
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        opener = urllib.request.build_opener(_OriginLockedRedirects())
+        with opener.open(req, timeout=timeout) as resp:
             return resp.status, resp.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as exc:
         return exc.code, exc.read().decode("utf-8", errors="replace")
@@ -100,13 +125,15 @@ class MetaculusClient:
         )
         self._sleep = sleep_fn
 
-    def _headers(self) -> dict[str, str]:
+    def _headers(self, url: str) -> dict[str, str]:
+        """Build headers for `url`; the token is attached only for the official origin."""
         headers = {
             "Accept": "application/json",
             "Content-Type": "application/json",
             "User-Agent": self.config.bot_user_agent,
         }
         if self.config.metaculus_token:
+            assert_metaculus_origin(url)
             headers["Authorization"] = f"Token {self.config.metaculus_token}"
         return headers
 
@@ -140,14 +167,15 @@ class MetaculusClient:
             )
             url = f"{self.base_url}/posts/?{params}"
             status, text = execute_with_retry(
-                lambda: self._http("GET", url, self._headers(), None, self.config.http_timeout_seconds),
+                lambda: self._http("GET", url, self._headers(url), None, self.config.http_timeout_seconds),
                 max_retries=self.config.max_retries,
                 base_delay_seconds=self.config.retry_base_delay_seconds,
                 sleep_fn=self._sleep,
+                retry_transport_errors=True,
             )
             if status >= 400:
-                raise RuntimeError(
-                    f"Metaculus list_open_posts HTTP {status}: {self.config.redact(text[:300])}"
+                raise MetaculusHTTPError(
+                    f"Metaculus list_open_posts HTTP {status}: {self.config.redact(text[:300])}", status
                 )
             data = json.loads(text)
             page_items = data.get("results") or []
@@ -162,14 +190,15 @@ class MetaculusClient:
         url = f"{self.base_url}/posts/{int(post_id)}/"
         self.config.assert_online_allowed(url)
         status, text = execute_with_retry(
-            lambda: self._http("GET", url, self._headers(), None, self.config.http_timeout_seconds),
+            lambda: self._http("GET", url, self._headers(url), None, self.config.http_timeout_seconds),
             max_retries=self.config.max_retries,
             base_delay_seconds=self.config.retry_base_delay_seconds,
             sleep_fn=self._sleep,
+            retry_transport_errors=True,
         )
         if status >= 400:
-            raise RuntimeError(
-                f"Metaculus get_post_details({post_id}) HTTP {status}: {self.config.redact(text[:300])}"
+            raise MetaculusHTTPError(
+                f"Metaculus get_post_details({post_id}) HTTP {status}: {self.config.redact(text[:300])}", status
             )
         return json.loads(text)
 
@@ -194,14 +223,15 @@ class MetaculusClient:
             raise RuntimeError("METACULUS_TOKEN is required for live forecast submission")
         body = json.dumps(batch).encode("utf-8")
         status, text = execute_with_retry(
-            lambda: self._http("POST", url, self._headers(), body, self.config.http_timeout_seconds),
+            lambda: self._http("POST", url, self._headers(url), body, self.config.http_timeout_seconds),
             max_retries=self.config.max_retries,
             base_delay_seconds=self.config.retry_base_delay_seconds,
             sleep_fn=self._sleep,
+            retry_transport_errors=True,
         )
         if status >= 400:
-            raise RuntimeError(
-                f"Metaculus post_prediction HTTP {status}: {self.config.redact(text[:300])}"
+            raise MetaculusHTTPError(
+                f"Metaculus post_prediction HTTP {status}: {self.config.redact(text[:300])}", status
             )
         return {"dry_run": False, "status": status, "url": url}
 
@@ -228,13 +258,14 @@ class MetaculusClient:
             raise RuntimeError("METACULUS_TOKEN is required for live comment submission")
         body = json.dumps(payload).encode("utf-8")
         status, text = execute_with_retry(
-            lambda: self._http("POST", url, self._headers(), body, self.config.http_timeout_seconds),
+            lambda: self._http("POST", url, self._headers(url), body, self.config.http_timeout_seconds),
             max_retries=self.config.max_retries,
             base_delay_seconds=self.config.retry_base_delay_seconds,
             sleep_fn=self._sleep,
+            retry_transport_errors=True,
         )
         if status >= 400:
-            raise RuntimeError(
-                f"Metaculus post_comment HTTP {status}: {self.config.redact(text[:300])}"
+            raise MetaculusHTTPError(
+                f"Metaculus post_comment HTTP {status}: {self.config.redact(text[:300])}", status
             )
         return {"dry_run": False, "status": status, "url": url}

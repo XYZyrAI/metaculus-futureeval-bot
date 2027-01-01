@@ -104,6 +104,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         config.dry_run = True
     if args.tournament:
         config.tournament_id = args.tournament
+        config.tournament_explicit = True
     if args.max_questions is not None:
         config.max_questions_per_run = max(1, args.max_questions)
     if args.state_file:
@@ -142,11 +143,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         f"[FutureEvalBot] mode={mode_label} tournament={summary.tournament_id} "
         f"fetched={summary.fetched_count} forecasted={summary.forecasted_count} "
         f"submitted={summary.submitted_count} skipped={summary.skipped_count} "
-        f"failed={summary.failed_count} cost=${summary.total_cost_usd:.4f}"
+        f"failed={summary.failed_count} comments_posted={summary.comments_posted_count} "
+        f"comments_failed={summary.comments_failed_count} comments_pending={summary.comments_pending_count} "
+        f"cost=${summary.total_cost_usd:.4f}"
     )
     if summary.errors:
         for err in summary.errors:
             print(f"  ERROR q={err.get('question_id')}: {err.get('error')}", file=sys.stderr)
+    if not summary.dry_run and (summary.comments_failed_count or summary.comments_pending_count):
+        print(
+            f"ERROR: {summary.comments_pending_count} live forecast(s) still lack their mandatory comment; "
+            "queued in the state file for the next run.",
+            file=sys.stderr,
+        )
+        return 1
     return 1 if (summary.failed_count > 0 and summary.forecasted_count == 0) else 0
 
 

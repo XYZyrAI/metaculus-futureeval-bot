@@ -80,10 +80,9 @@ class TestAdversarialBreakers(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_multiple_choice_response('{"option_probabilities": {"A": 0.5}}', ["A", "B"])
 
-        # Valid fallback regex still works cleanly when JSON wrapper is truncated
-        p, _, _, _, warnings = parse_binary_response("Thinking... truncated\nProbability: 63%")
-        self.assertAlmostEqual(p, 0.63, places=6)
-        self.assertIn("used_regex_fallback", warnings)
+        # Prose is never a forecast: a truncated reply without JSON must drop the slot
+        with self.assertRaises(ValueError):
+            parse_binary_response("Thinking... truncated\nProbability: 63%")
 
         pcts, _, _, pwarn = parse_numeric_response("P10: 12.5\nP50: 25\nP90: 41.2")
         self.assertEqual(pcts, {10.0: 12.5, 50.0: 25.0, 90.0: 41.2})

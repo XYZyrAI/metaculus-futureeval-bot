@@ -45,10 +45,10 @@ jobs:
         run: python -m pip install --no-deps -e .
 
       - name: Restore cached bot state
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: state/
-          key: futureeval-state-${{ github.run_id }}
+          key: futureeval-state-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             futureeval-state-
 
@@ -78,6 +78,13 @@ jobs:
           REFORECAST_HOURS: ${{ vars.REFORECAST_HOURS || '168' }}
           MAX_QUESTIONS_PER_RUN: ${{ vars.MAX_QUESTIONS_PER_RUN || '25' }}
           MAX_SPEND_USD_PER_RUN: ${{ vars.MAX_SPEND_USD_PER_RUN || '0.50' }}
+          MAX_SPEND_USD_PER_DAY: ${{ vars.MAX_SPEND_USD_PER_DAY || '' }}
+          CALIBRATION_PROFILE: ${{ vars.CALIBRATION_PROFILE || 'legacy' }}
+          AUTO_SWITCHOVER_ENABLED: ${{ vars.AUTO_SWITCHOVER_ENABLED || 'false' }}
+          TOURNAMENT_SWITCHOVER_UTC: ${{ vars.TOURNAMENT_SWITCHOVER_UTC || '2027-01-25T00:00:00Z' }}
+          PRE_SWITCHOVER_TOURNAMENT_ID: ${{ vars.PRE_SWITCHOVER_TOURNAMENT_ID || '33234' }}
+          POST_SWITCHOVER_TOURNAMENT_ID: ${{ vars.POST_SWITCHOVER_TOURNAMENT_ID || '33232' }}
+          ASKNEWS_TOKEN_URL: ${{ vars.ASKNEWS_TOKEN_URL || '' }}
           BOT_USER_AGENT: ${{ vars.BOT_USER_AGENT || 'XYZyrAI-FutureEvalBot/0.1 (+https://github.com/XYZyrAI/metaculus-futureeval-bot)' }}
           STATE_FILE: state/bot_state.json
           AUDIT_LOG_FILE: logs/audit.jsonl
@@ -98,6 +105,15 @@ jobs:
             FLAGS="--offline --dry-run"
           fi
           python -m futureeval_bot --tournament "${TOURNAMENT_ID}" $FLAGS --output-json logs/last_run_summary.json
+
+      # Must also run after a failed job: the pending-comment queue lives in state/, and the
+      # combined actions/cache step saves only on success.
+      - name: Save bot state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: state/
+          key: futureeval-state-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Upload redacted run artifacts
         if: always()

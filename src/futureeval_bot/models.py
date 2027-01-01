@@ -161,6 +161,8 @@ class ModelForecast:
     cdf: tuple[float, ...] | None = None
     option_probabilities: dict[str, float] | None = None
     base_rate_probability: float | None = None
+    base_rate_percentiles: dict[float, float] | None = None
+    base_rate_cdf: tuple[float, ...] | None = None
     confidence: float = 0.5
     reasoning: str = ""
     input_tokens: int = 0
@@ -252,6 +254,11 @@ class RunSummary:
     failed_count: int = 0
     total_cost_usd: float = 0.0
     spend_cap_triggered: bool = False
+    # Mandatory-comment delivery (separate from failed_count: the forecast itself is live)
+    comments_posted_count: int = 0
+    comments_recovered_count: int = 0  # posted this run from an earlier run's queue
+    comments_failed_count: int = 0
+    comments_pending_count: int = 0  # still queued when the run ended
     submitted_urls: list[str] = field(default_factory=list)
     skipped_urls: list[str] = field(default_factory=list)
     errors: list[dict[str, str]] = field(default_factory=list)
